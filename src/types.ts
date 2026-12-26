@@ -95,6 +95,7 @@ export interface VisitLog {
   userEmail?: string;
   userAvatar?: string;
   isLoggedIn: boolean;
+  isAdmin?: boolean;
   path: string;
   pageTitle?: string;
   referrer: string;
@@ -104,6 +105,8 @@ export interface VisitLog {
   screen: string;
   language: string;
   ip?: string;
+  isp?: string;
+  country?: string;
   location?: string;
   userAgent?: string;
   timestamp: number;
@@ -118,6 +121,22 @@ export interface RegisteredUserSummary {
   avatar?: string;
   role?: string;
   updatedAt?: number;
+  lastSeenAt?: number;
+  lastPath?: string;
+  lastPageTitle?: string;
+  lastDevice?: string;
+  lastBrowser?: string;
+  lastOs?: string;
+  lastIp?: string;
+  lastIsp?: string;
+  lastLocation?: string;
+}
+
+export interface CollectionSyncState {
+  connected: boolean;
+  errorCode?: string;
+  errorMessage?: string;
+  lastSyncedAt?: number;
 }
 
 export interface ContactInquiryRecord {

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -18,10 +18,21 @@ import { recordWebsiteVisit } from './services/visitorTracker';
 function VisitorTracker() {
   const location = useLocation();
   const { user } = useAuth();
+  const prevPathRef = useRef<string | null>(null);
+  const prevUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    recordWebsiteVisit(location.pathname, user);
-  }, [location.pathname, user?.id]);
+    const pathChanged = prevPathRef.current !== location.pathname;
+    const loggedInOrChangedUser =
+      Boolean(user?.id) && prevUserIdRef.current !== user?.id;
+
+    prevPathRef.current = location.pathname;
+    prevUserIdRef.current = user?.id || null;
+
+    if (pathChanged || loggedInOrChangedUser) {
+      recordWebsiteVisit(location.pathname, user);
+    }
+  }, [location.pathname, user?.id, user?.name, user?.email]);
 
   return null;
 }

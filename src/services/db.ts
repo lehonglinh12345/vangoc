@@ -288,6 +288,7 @@ export async function saveUserProfileInFirestore(user: User) {
         id: user.id,
         name: user.name,
         email: user.email,
+        username: user.username || '',
         avatar: user.avatar || '/images/logo.png',
         role: user.role || 'user',
         updatedAt: serverTimestamp(),
@@ -311,6 +312,7 @@ export async function getUserProfileFromFirestore(userId: string): Promise<User 
         id: data.id || userId,
         name: data.name,
         email: data.email,
+        username: data.username || '',
         avatar: data.avatar,
         role: data.role || 'user',
       };
