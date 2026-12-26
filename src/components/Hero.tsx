@@ -69,18 +69,18 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-transparent opacity-70 z-10" />
 
-        {/* Christmas Atmosphere: Floating Ornaments, Snowflakes & Festive Lights */}
+        {/* Tết Đinh Mùi 2027 Atmosphere: Floating Lanterns, Red Envelopes & Spring Blossoms */}
         <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
           {[...Array(7)].map((_, i) => {
-            const isTreeOrGift = i % 2 === 0;
+            const icons = ['🏮', '🌸', '🧧', '🌼', '🏮', '🌸', '🌼'];
             return (
               <motion.div
-                key={`christmas-orb-${i}`}
+                key={`tet-orb-${i}`}
                 className="absolute -bottom-20 select-none flex flex-col items-center"
                 initial={{
                   x: `${(i * 14 + 5) % 95}vw`,
                   scale: 0.7 + (i % 3) * 0.2,
-                  opacity: 0.6
+                  opacity: 0.65
                 }}
                 animate={{
                   y: ["0vh", "-125vh"],
@@ -89,7 +89,7 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
                     `${((i * 14 + 5) % 95) + (i % 2 === 0 ? 8 : -8)}vw`,
                     `${(i * 14 + 5) % 95}vw`
                   ],
-                  opacity: [0, 0.85, 0.85, 0]
+                  opacity: [0, 0.9, 0.9, 0]
                 }}
                 transition={{
                   duration: 18 + (i * 3),
@@ -98,41 +98,31 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
                   delay: -(i * 3.5)
                 }}
               >
-                {isTreeOrGift ? (
-                  /* Glowing Christmas Tree / Gift */
-                  <div className="relative group">
-                    <span className="text-2xl md:text-3xl">
-                      {i % 4 === 0 ? '🎄' : '🎁'}
-                    </span>
-                  </div>
-                ) : (
-                  /* Sparkling Snowflake / Star */
-                  <div className="relative">
-                    <span className="text-xl md:text-2xl opacity-85">
-                      ❄️
-                    </span>
-                  </div>
-                )}
+                <div className="relative">
+                  <span className={i % 2 === 0 ? "text-2xl md:text-3xl" : "text-xl md:text-2xl opacity-90"}>
+                    {icons[i % icons.length]}
+                  </span>
+                </div>
                 {/* Floating golden stardust trail */}
-                <div className="w-1 h-3 mt-1 bg-gradient-to-b from-amber-400/50 to-transparent blur-[1px]" />
+                <div className="w-1 h-3 mt-1 bg-gradient-to-b from-amber-300/60 to-transparent blur-[1px]" />
               </motion.div>
             );
           })}
         </div>
 
-        {/* Radial Lighting Orbs - Christmas Crimson Red & Pine Emerald Blend */}
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[radial-gradient(circle,rgba(220,38,38,0.18)_0%,rgba(0,0,0,0)_70%)] rounded-full z-1 transform-gpu pointer-events-none hidden md:block" />
-        <div className="absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-[radial-gradient(circle,rgba(16,185,129,0.15)_0%,rgba(0,0,0,0)_70%)] rounded-full z-1 transform-gpu pointer-events-none hidden md:block" />
+        {/* Radial Lighting Orbs - Tết Crimson Red & Imperial Gold Blend */}
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[radial-gradient(circle,rgba(220,38,38,0.22)_0%,rgba(0,0,0,0)_70%)] rounded-full z-1 transform-gpu pointer-events-none hidden md:block" />
+        <div className="absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-[radial-gradient(circle,rgba(245,158,11,0.18)_0%,rgba(0,0,0,0)_70%)] rounded-full z-1 transform-gpu pointer-events-none hidden md:block" />
       </div>
 
-      {/* Floating Animated Geometric Elements with Christmas Accents */}
+      {/* Floating Animated Geometric Elements with Tết Gold & Crimson Accents */}
       <motion.div
-        className="absolute top-1/3 left-10 w-24 h-24 border border-red-500/30 rotate-45 rounded-lg md:backdrop-blur-sm z-10 pointer-events-none hidden lg:block shadow-[0_0_20px_rgba(220,38,38,0.15)]"
+        className="absolute top-1/3 left-10 w-24 h-24 border border-red-500/35 rotate-45 rounded-lg md:backdrop-blur-sm z-10 pointer-events-none hidden lg:block shadow-[0_0_20px_rgba(220,38,38,0.18)]"
         animate={{ rotate: 405, y: [0, -20, 0] }}
         transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
       />
       <motion.div
-        className="absolute bottom-1/4 right-10 w-32 h-32 border border-emerald-500/30 -rotate-12 rounded-full md:backdrop-blur-sm z-10 pointer-events-none hidden lg:block shadow-[0_0_20px_rgba(16,185,129,0.15)]"
+        className="absolute bottom-1/4 right-10 w-32 h-32 border border-amber-400/35 -rotate-12 rounded-full md:backdrop-blur-sm z-10 pointer-events-none hidden lg:block shadow-[0_0_20px_rgba(245,158,11,0.18)]"
         animate={{ scale: [1, 1.06, 1], y: [0, 20, 0] }}
         transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
       />
@@ -154,17 +144,17 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
             }}
             className="col-span-12 xl:col-span-7 text-left will-change-opacity"
           >
-            {/* Christmas Seasonal Special Badge */}
+            {/* Tết Đinh Mùi 2027 Seasonal Special Badge */}
             <motion.div
               variants={{
                 hidden: { opacity: 0, y: -10 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
               }}
-              className="inline-flex items-center gap-2 px-3.5 py-1 mb-5 rounded-full bg-gradient-to-r from-red-600/25 via-emerald-600/25 to-amber-500/20 border border-red-500/40 text-amber-300 text-xs font-bold tracking-widest uppercase backdrop-blur-md shadow-[0_0_20px_rgba(220,38,38,0.3)] select-none"
+              className="inline-flex items-center gap-2 px-3.5 py-1 mb-5 rounded-full bg-gradient-to-r from-red-600/30 via-amber-500/25 to-yellow-500/20 border border-amber-400/45 text-amber-200 text-xs font-bold tracking-widest uppercase backdrop-blur-md shadow-[0_0_20px_rgba(245,158,11,0.3)] select-none"
             >
-              <span className="text-sm animate-bounce">🎄</span>
-              <span>MÙA GIÁNG SINH 2026 • 3COVANGOC STUDIO</span>
-              <span className="text-sm">🎅❄️</span>
+              <span className="text-sm animate-bounce">🧧</span>
+              <span>TẾT ĐINH MÙI 2027 • 3COVANGOC STUDIO</span>
+              <span className="text-sm">🌸🌼</span>
             </motion.div>
 
             {/* Tag */}

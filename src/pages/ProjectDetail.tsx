@@ -99,7 +99,7 @@ export default function ProjectDetail() {
           </Link>
         </div>
 
-        {/* Main Video & Episode Player Section - Đặt z-30 và isolate để các hiệu ứng Halloween (dơi z-10) bay phía dưới/sau video */}
+        {/* Main Video & Episode Player Section - Đặt z-30 và isolate để các hiệu ứng mùa lễ (hoa mai/đào z-10) bay phía dưới/sau video */}
         <div className="mb-12 relative z-30 isolate">
           <div className="relative aspect-video w-full rounded-2xl md:rounded-3xl overflow-hidden border border-white/15 bg-black shadow-2xl z-30">
             {activeEpisode?.videoUrl && !activeEpisode.isPlaceholder ? (

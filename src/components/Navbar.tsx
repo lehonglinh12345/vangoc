@@ -108,7 +108,7 @@ export default function Navbar() {
           >
             <div className="absolute inset-0 rounded-full bg-studio-red/20 blur-2xl group-hover:bg-studio-red/40 transition-all duration-700" />
             <div className="absolute inset-0 rounded-full border border-white/10 border-t-studio-red animate-spin [animation-duration:8s]" />
-            <div className="absolute inset-0 rounded-full border border-orange-500/30 animate-ping opacity-30" />
+            <div className="absolute inset-0 rounded-full border border-amber-400/40 animate-ping opacity-30" />
             <div className="relative w-full h-full rounded-full bg-black/50 backdrop-blur-md border border-white/10 flex items-center justify-center overflow-hidden shadow-[0_0_30px_rgba(255,0,0,0.15)] group-hover:scale-110 transition-all duration-500">
               <img
                 src="/images/logo_new.jpg"
@@ -119,12 +119,12 @@ export default function Navbar() {
               <div className="absolute inset-0 bg-studio-red/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             </div>
 
-            {/* Cute Christmas Accent on Studio Logo */}
+            {/* Cute Tết Accent on Studio Logo */}
             <span
-              className="absolute -top-1.5 -right-1 text-base select-none pointer-events-none filter drop-shadow-[0_0_8px_rgba(220,38,38,0.9)] animate-bounce"
-              title="Merry Christmas Season!"
+              className="absolute -top-1.5 -right-1 text-base select-none pointer-events-none filter drop-shadow-[0_0_8px_rgba(245,158,11,0.9)] animate-bounce"
+              title="Chúc Mừng Năm Mới 2027!"
             >
-              🎅
+              🧧
             </span>
           </Link>
           <Link to="/" className="block">
@@ -142,8 +142,8 @@ export default function Navbar() {
               <div className="marquee-track flex whitespace-nowrap items-center">
                 {[0, 1, 2, 3].map((i) => (
                   <div key={i} className="pr-8 flex items-center shrink-0">
-                    <span className="text-lg md:text-xl font-black tracking-widest uppercase text-amber-300 group-hover:text-emerald-400 transition-colors drop-shadow-[0_0_10px_rgba(220,38,38,0.6)] flex items-center gap-2">
-                      <span className="text-xl">🎄</span> 3COVANGOC STUDIO <span className="text-xl">🎅❄️</span>
+                    <span className="text-lg md:text-xl font-black tracking-widest uppercase text-amber-300 group-hover:text-yellow-200 transition-colors drop-shadow-[0_0_10px_rgba(245,158,11,0.65)] flex items-center gap-2">
+                      <span className="text-xl">🏮</span> 3COVANGOC STUDIO <span className="text-xl">🌸🌼</span>
                     </span>
                   </div>
                 ))}
