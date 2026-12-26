@@ -36,11 +36,24 @@ interface StoredAccount {
   avatar: string;
 }
 
+export const ADMIN_USERNAME = 'admin';
+export const ADMIN_PASSWORD = '123';
+export const ADMIN_USER_PROFILE: User = {
+  id: 'admin_3covangoc',
+  name: 'Admin Studio',
+  email: 'admin@3covangoc.studio',
+  username: 'admin',
+  avatar: '/images/logo_new.jpg',
+  role: 'admin',
+};
+
 interface AuthContextType {
   user: User | null;
+  isAdmin: boolean;
   signInWithGoogle: () => Promise<void>;
   registerManual: (params: RegisterParams) => Promise<boolean>;
   loginManual: (params: LoginParams) => Promise<boolean>;
+  loginAdmin: (username: string, password: string) => boolean;
   login: (name: string, email: string, avatar?: string) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (data: Partial<User>) => Promise<void>;
@@ -310,6 +323,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       return false;
     }
 
+    // Built-in Admin login check (admin / 123)
+    if (safeId === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+      setUser(ADMIN_USER_PROFILE);
+      try {
+        sessionStorage.setItem('3covangoc_admin_auth', 'true');
+      } catch {
+        // ignore
+      }
+      setAuthModalOpen(false);
+      setIsLoadingUser(false);
+      return true;
+    }
+
     // Determine target email for Firebase Auth
     const accounts = getLocalAccounts();
     const matchedAccount = accounts.find(
@@ -429,6 +455,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  const loginAdmin = (username: string, password: string): boolean => {
+    const cleanUser = username.trim().toLowerCase();
+    if (cleanUser === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+      setUser(ADMIN_USER_PROFILE);
+      try {
+        sessionStorage.setItem('3covangoc_admin_auth', 'true');
+      } catch {
+        // ignore
+      }
+      setAuthError(null);
+      return true;
+    }
+    return false;
+  };
+
   const logout = async () => {
     try {
       await signOut(auth);
@@ -437,6 +478,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
     setUser(null);
     localStorage.removeItem('3covangoc_user');
+    try {
+      sessionStorage.removeItem('3covangoc_admin_auth');
+    } catch {
+      // ignore
+    }
   };
 
   // Update profile for current user
@@ -458,14 +504,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const clearAuthError = () => setAuthError(null);
+  const isAdmin = user?.role === 'admin' || user?.username === ADMIN_USERNAME;
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        isAdmin,
         signInWithGoogle,
         registerManual,
         loginManual,
+        loginAdmin,
         login,
         logout,
         updateUser,

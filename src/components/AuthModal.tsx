@@ -311,7 +311,7 @@ export default function AuthModal() {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
-                    minLength={6}
+                    minLength={authMode === 'register' ? 6 : undefined}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={

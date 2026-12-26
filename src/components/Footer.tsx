@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -129,13 +130,21 @@ export default function Footer() {
             </span>
           </p>
 
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="link-sweep text-[10px] font-semibold uppercase tracking-[0.22em] text-white/75 hover:text-studio-gold cursor-pointer"
-          >
-            {t.footer.scrollToTop} ↑
-          </button>
+          <div className="flex items-center gap-5">
+            <Link
+              to="/admin"
+              className="text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500 hover:text-studio-gold transition-colors"
+            >
+              Admin
+            </Link>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="link-sweep text-[10px] font-semibold uppercase tracking-[0.22em] text-white/75 hover:text-studio-gold cursor-pointer"
+            >
+              {t.footer.scrollToTop} ↑
+            </button>
+          </div>
         </div>
       </div>
 

@@ -29,6 +29,11 @@ service cloud.firestore {
     match /contacts/{contactId} {
       allow read, write: if true;
     }
+
+    // Website Visitor Logs (for Admin Analytics Dashboard)
+    match /visits/{visitId} {
+      allow read, write: if true;
+    }
   }
 }
 

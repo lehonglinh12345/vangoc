@@ -74,7 +74,7 @@ export interface Product {
   price: number;
   originalPrice?: number;
   image: string;
-  images?: string[]; ai
+  images?: string[];
   description?: string;
   category?: string;
   variants?: string[];
@@ -85,6 +85,48 @@ export interface CartItem {
   product: Product;
   quantity: number;
   selectedVariant?: string;
+}
+
+export interface VisitLog {
+  id: string;
+  sessionId: string;
+  userId?: string;
+  userName: string;
+  userEmail?: string;
+  userAvatar?: string;
+  isLoggedIn: boolean;
+  path: string;
+  pageTitle?: string;
+  referrer: string;
+  device: 'Mobile' | 'Tablet' | 'Desktop';
+  browser: string;
+  os: string;
+  screen: string;
+  language: string;
+  ip?: string;
+  location?: string;
+  userAgent?: string;
+  timestamp: number;
+  source?: 'firestore' | 'local';
+}
+
+export interface RegisteredUserSummary {
+  id: string;
+  name: string;
+  email: string;
+  username?: string;
+  avatar?: string;
+  role?: string;
+  updatedAt?: number;
+}
+
+export interface ContactInquiryRecord {
+  id: string;
+  name: string;
+  email: string;
+  service: string;
+  message: string;
+  timestamp: number;
 }
 
 

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { PROJECTS } from '../data/projects';
@@ -7,6 +7,7 @@ import Tilt3D from './Tilt3D';
 export default function About() {
   const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
+  const [frontIndex, setFrontIndex] = useState<0 | 1>(0);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -15,6 +16,29 @@ export default function About() {
 
   const mainFrameY = useTransform(scrollYProgress, [0, 1], [32, -32]);
   const secondaryFrameY = useTransform(scrollYProgress, [0, 1], [-24, 38]);
+
+  const studioCards = [
+    {
+      id: 'nha-co-gio',
+      title: 'Nhà Có Giỗ',
+      subtitle: '3COVANGOC Studio',
+      quote: t.about.power,
+      image: '/images/input_file_2.png',
+      fallbackImage: '/images/input_file_1.png',
+      alt: 'Phim Nhà Có Giỗ — 3COVANGOC Studio',
+      indexLabel: '01',
+    },
+    {
+      id: 'ruc-sang-dem-thu',
+      title: 'Rực Sáng Đêm Thu',
+      subtitle: '3COVANGOC Studio · Trung Thu',
+      quote: 'Ánh Sáng Của Ký Ức',
+      image: 'https://img.youtube.com/vi/ENcG_Q9zgH0/maxresdefault.jpg',
+      fallbackImage: 'https://img.youtube.com/vi/ENcG_Q9zgH0/hqdefault.jpg',
+      alt: 'Phim Rực Sáng Đêm Thu — 3COVANGOC Studio',
+      indexLabel: '02',
+    },
+  ];
 
   const totalViews = PROJECTS.reduce((sum, p) => sum + (p.views || 0), 0);
   const totalLikes = PROJECTS.reduce((sum, p) => sum + (p.likes || 0), 0);
@@ -115,55 +139,130 @@ export default function About() {
             </div>
           </motion.div>
 
-          {/* Right Layered 3D Studio Composition */}
-          <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-md sm:max-w-lg pt-8 pb-12 sm:pr-8">
-              {/* Back Depth Layer: Secondary Film Frame */}
-              <motion.div
-                style={{ y: secondaryFrameY }}
-                className="hidden sm:block absolute top-0 right-0 w-[62%] aspect-[4/5] rounded-2xl overflow-hidden border border-white/10 opacity-75 shadow-2xl"
-              >
-                <img
-                  src="/images/input_file_1.png"
-                  alt="Phim Nhà Có Giỗ — 3COVANGOC"
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-[#0b0908]/35" />
-              </motion.div>
+          {/* Right Layered Interactive Swappable 3D Studio Composition */}
+          <div className="lg:col-span-6 relative flex flex-col items-center lg:items-end">
+            <div className="relative w-full max-w-md sm:max-w-lg aspect-[4/4.6] sm:aspect-[4/4.5]">
+              {studioCards.map((card, idx) => {
+                const isFront = idx === frontIndex;
 
-              {/* Front Hero Layer: Studio Artwork */}
-              <motion.div
-                style={{ y: mainFrameY }}
-                initial={{ clipPath: 'inset(12% 0% 0% 0% round 1.25rem)', opacity: 0.4 }}
-                whileInView={{ clipPath: 'inset(0% 0% 0% 0% round 1.25rem)', opacity: 1 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-10 w-[86%] sm:w-[76%]"
-              >
-                <Tilt3D
-                  maxTilt={11}
-                  glareOpacity={0.2}
-                  className="rounded-2xl overflow-hidden border border-white/15 bg-[#14110f] shadow-[0_36px_70px_-20px_rgba(0,0,0,0.85)]"
-                >
-                  <div className="relative aspect-[4/5] overflow-hidden">
-                    <img
-                      src="/images/input_file_2.png"
-                      alt="Không gian sáng tạo 3COVANGOC Studio"
-                      className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
-                    <div className="absolute bottom-5 left-5 right-5 pointer-events-none">
-                      <p className="text-[10px] uppercase tracking-[0.28em] text-[#e6b355] mb-1">
-                        3COVANGOC Studio
-                      </p>
-                      <p className="font-serif italic text-lg sm:text-xl text-[#f4efe6] leading-snug">
-                        “{t.about.power}”
-                      </p>
-                    </div>
-                  </div>
-                </Tilt3D>
-              </motion.div>
+                return (
+                  <motion.div
+                    key={card.id}
+                    initial={false}
+                    animate={
+                      isFront
+                        ? {
+                            x: '0%',
+                            y: 28,
+                            scale: 1,
+                            rotate: 0,
+                            opacity: 1,
+                            zIndex: 20,
+                          }
+                        : {
+                            x: '32%',
+                            y: 0,
+                            scale: 0.86,
+                            rotate: 3.5,
+                            opacity: 0.78,
+                            zIndex: 10,
+                          }
+                    }
+                    whileHover={
+                      !isFront
+                        ? {
+                            x: '38%',
+                            y: -8,
+                            scale: 0.9,
+                            rotate: 5,
+                            opacity: 0.96,
+                          }
+                        : undefined
+                    }
+                    transition={{
+                      type: 'spring',
+                      stiffness: 230,
+                      damping: 26,
+                      mass: 0.9,
+                    }}
+                    onClick={() => {
+                      if (!isFront) setFrontIndex(idx as 0 | 1);
+                    }}
+                    role={!isFront ? 'button' : undefined}
+                    tabIndex={!isFront ? 0 : undefined}
+                    onKeyDown={(e) => {
+                      if (!isFront && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        setFrontIndex(idx as 0 | 1);
+                      }
+                    }}
+                    aria-label={
+                      isFront
+                        ? `${card.title} (đang hiển thị phía trước)`
+                        : `Bấm để đưa ${card.title} lên trước`
+                    }
+                    title={!isFront ? `Bấm để đổi sang ${card.title}` : undefined}
+                    className={`absolute top-0 left-0 w-[75%] sm:w-[74%] select-none ${
+                      !isFront ? 'cursor-pointer group' : ''
+                    }`}
+                  >
+                    <motion.div style={{ y: isFront ? mainFrameY : secondaryFrameY }}>
+                      <Tilt3D
+                        maxTilt={isFront ? 10 : 4}
+                        glareOpacity={isFront ? 0.2 : 0.1}
+                        className={`rounded-2xl overflow-hidden border bg-[#14110f] transition-colors duration-300 ${
+                          isFront
+                            ? 'border-white/20 shadow-[0_36px_70px_-20px_rgba(0,0,0,0.88)]'
+                            : 'border-white/15 group-hover:border-studio-gold/60 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.75)]'
+                        }`}
+                      >
+                        <div className="relative aspect-[4/5] overflow-hidden">
+                          <img
+                            src={card.image}
+                            alt={card.alt}
+                            onError={(e) => {
+                              const img = e.currentTarget;
+                              if (img.src !== card.fallbackImage) {
+                                img.src = card.fallbackImage;
+                              }
+                            }}
+                            className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.04]"
+                          />
+
+                          {/* Subtle dimming layer when in back */}
+                          <div
+                            className={`absolute inset-0 transition-opacity duration-500 pointer-events-none ${
+                              isFront ? 'bg-black/0 opacity-0' : 'bg-[#0b0908]/40 opacity-100 group-hover:opacity-45'
+                            }`}
+                          />
+
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none" />
+
+                          {/* Top index */}
+                          <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between pointer-events-none">
+                            <span className="text-[10px] font-mono tracking-[0.22em] px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-sm text-[#e6b355] border border-white/10">
+                              {card.indexLabel}/02
+                            </span>
+                          </div>
+
+                          {/* Bottom Caption */}
+                          <div className="absolute bottom-4 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-5 pointer-events-none">
+                            <p className="text-[10px] uppercase tracking-[0.26em] text-[#e6b355] mb-1 truncate">
+                              {card.subtitle}
+                            </p>
+                            <p className="font-serif italic text-base sm:text-xl text-[#f4efe6] leading-snug">
+                              “{card.quote}”
+                            </p>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70 mt-1">
+                              {card.title}
+                            </p>
+                          </div>
+                        </div>
+                      </Tilt3D>
+                    </motion.div>
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
         </div>

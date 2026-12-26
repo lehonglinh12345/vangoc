@@ -298,12 +298,22 @@ export default function Profile() {
             </div>
 
             {/* Logout button */}
-            <button
-              onClick={handleLogout}
-              className="px-4 py-2 bg-white/5 hover:bg-studio-red/20 text-neutral-300 hover:text-studio-red border border-white/10 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer shrink-0"
-            >
-              <LogOut size={14} /> Đăng xuất
-            </button>
+            <div className="flex flex-col sm:flex-row items-center gap-2 shrink-0">
+              {user.role === 'admin' && (
+                <Link
+                  to="/admin"
+                  className="px-4 py-2 bg-studio-gold/15 hover:bg-studio-gold text-studio-gold hover:text-black border border-studio-gold/40 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors"
+                >
+                  <Shield size={14} /> Trang Admin
+                </Link>
+              )}
+              <button
+                onClick={handleLogout}
+                className="px-4 py-2 bg-white/5 hover:bg-studio-red/20 text-neutral-300 hover:text-studio-red border border-white/10 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <LogOut size={14} /> Đăng xuất
+              </button>
+            </div>
           </div>
         </div>
 

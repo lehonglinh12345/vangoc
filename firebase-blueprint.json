@@ -55,6 +55,28 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["projectId", "userId"]
+    },
+    "VisitLog": {
+      "title": "VisitLog",
+      "description": "Website visitor logs displayed in Admin Dashboard",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "userEmail": { "type": "string", "maxLength": 150 },
+        "isLoggedIn": { "type": "boolean" },
+        "path": { "type": "string", "maxLength": 300 },
+        "referrer": { "type": "string", "maxLength": 200 },
+        "device": { "type": "string", "maxLength": 30 },
+        "browser": { "type": "string", "maxLength": 50 },
+        "os": { "type": "string", "maxLength": 50 },
+        "ip": { "type": "string", "maxLength": 64 },
+        "location": { "type": "string", "maxLength": 150 },
+        "timestamp": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sessionId", "path", "timestamp"]
     }
   },
   "firestore": {
@@ -73,6 +95,10 @@
     "/projects/{projectId}/likes/{likeId}": {
       "schema": "ProjectLike",
       "description": "Project likes tracking"
+    },
+    "/visits/{visitId}": {
+      "schema": "VisitLog",
+      "description": "Visitor tracking logs for admin dashboard"
     }
   }
 }

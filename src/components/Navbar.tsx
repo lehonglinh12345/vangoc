@@ -11,7 +11,7 @@ import ConfirmModal from './ConfirmModal';
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const { t, language, setLanguage } = useLanguage();
-  const { user, logout, setAuthModalOpen } = useAuth();
+  const { user, isAdmin, logout, setAuthModalOpen } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -190,6 +190,14 @@ export default function Navbar() {
           {/* Auth */}
           {user ? (
             <div className="hidden md:flex items-center gap-3 pl-3 border-l border-white/10">
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 py-1 rounded-full bg-studio-gold/15 border border-studio-gold/40 text-studio-gold hover:bg-studio-gold hover:text-black transition-colors"
+                >
+                  Admin
+                </Link>
+              )}
               <Link
                 to="/profile"
                 className="flex items-center gap-2 group"
@@ -296,14 +304,25 @@ export default function Navbar() {
               </div>
 
               {user ? (
-                <div className="pt-4 flex items-center justify-between">
-                  <Link
-                    to="/profile"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-sm font-semibold text-white"
-                  >
-                    {user.name} →
-                  </Link>
+                <div className="pt-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <Link
+                      to="/profile"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-sm font-semibold text-white"
+                    >
+                      {user.name} →
+                    </Link>
+                    {isAdmin && (
+                      <Link
+                        to="/admin"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 py-1 rounded-full bg-studio-gold/15 border border-studio-gold/40 text-studio-gold"
+                      >
+                        Admin
+                      </Link>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => {

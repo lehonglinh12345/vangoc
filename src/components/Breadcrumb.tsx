@@ -15,6 +15,7 @@ const routeLabels: Record<string, string> = {
   brand: 'Thương Hiệu',
   profile: 'Hồ Sơ',
   project: 'Dự Án',
+  admin: 'Quản Trị',
 };
 
 function useBreadcrumbs(): BreadcrumbItem[] {

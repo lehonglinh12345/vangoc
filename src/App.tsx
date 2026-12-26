@@ -1,6 +1,7 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import LoadingScreen from './components/LoadingScreen';
 import Navbar from './components/Navbar';
@@ -9,8 +10,21 @@ import AuthModal from './components/AuthModal';
 import Home from './pages/Home';
 import ProjectDetail from './pages/ProjectDetail';
 import Profile from './pages/Profile';
+import Admin from './pages/Admin';
 import Breadcrumb from './components/Breadcrumb';
 import MascotCompanion from './components/MascotCompanion';
+import { recordWebsiteVisit } from './services/visitorTracker';
+
+function VisitorTracker() {
+  const location = useLocation();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    recordWebsiteVisit(location.pathname, user);
+  }, [location.pathname, user?.id]);
+
+  return null;
+}
 
 export default function App() {
   return (
@@ -18,6 +32,8 @@ export default function App() {
       <LanguageProvider>
         <AuthProvider>
           <BrowserRouter>
+            <VisitorTracker />
+
             {/* Studio Initial Intro Loading Reveal */}
             <LoadingScreen />
 
@@ -47,6 +63,7 @@ export default function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/project/:id" element={<ProjectDetail />} />
                   <Route path="/profile" element={<Profile />} />
+                  <Route path="/admin" element={<Admin />} />
                   <Route path="/brand" element={<Navigate to="/" replace />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
