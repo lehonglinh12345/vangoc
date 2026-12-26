@@ -111,7 +111,7 @@ export default function LoadingScreen() {
           onClick={unlockAudio}
           className="fixed inset-0 z-[10001] bg-black overflow-hidden select-none"
         >
-          {/* Fullscreen video on both desktop and mobile */}
+          {/* Fullscreen video on both desktop and mobile (35% Y anchor keeps face & lanterns framed in 16:9) */}
           <video
             ref={videoRef}
             src="/videos/intro.mp4"
@@ -119,7 +119,7 @@ export default function LoadingScreen() {
             preload="auto"
             onEnded={finishIntro}
             onVolumeChange={(e) => setIsMuted(e.currentTarget.muted)}
-            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none transform-gpu"
+            className="absolute inset-0 w-full h-full object-cover object-[50%_35%] pointer-events-none transform-gpu"
           />
 
           {/* Subtle top & bottom gradient scrims for crisp UI contrast */}
