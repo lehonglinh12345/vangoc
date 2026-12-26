@@ -24,10 +24,11 @@ export default function LoadingScreen() {
     if (!v) return;
     try {
       v.muted = false;
+      v.defaultMuted = false;
       v.volume = 1.0;
       setIsMuted(false);
       if (v.paused) {
-        v.play().catch(() => {});
+        v.play().catch(() => { });
       }
     } catch {
       // Ignore
@@ -40,48 +41,52 @@ export default function LoadingScreen() {
     if (!v) return;
 
     let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
-    v.muted = false;
-    v.volume = 1.0;
-    const playPromise = v.play();
+    const tryPlayUnmuted = () => {
+      if (cancelled || !videoRef.current) return;
+      const vid = videoRef.current;
+      vid.defaultMuted = false;
+      vid.muted = false;
+      vid.volume = 1.0;
 
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          if (!cancelled) setIsMuted(false);
-        })
-        .catch((err: unknown) => {
-          if (cancelled) return;
-          const errorName = err instanceof Error ? err.name : '';
+      const playPromise = vid.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            if (!cancelled) {
+              setIsMuted(vid.muted);
+            }
+          })
+          .catch((err: unknown) => {
+            if (cancelled || !videoRef.current) return;
+            const errorName = err instanceof Error ? err.name : '';
 
-          if (errorName === 'AbortError') {
-            setTimeout(() => {
-              if (!cancelled && videoRef.current) {
-                videoRef.current.muted = false;
-                videoRef.current.volume = 1.0;
-                videoRef.current
-                  .play()
-                  .then(() => setIsMuted(false))
-                  .catch(() => {
-                    if (videoRef.current) {
-                      videoRef.current.muted = true;
-                      videoRef.current.play().catch(() => {});
-                      setIsMuted(true);
-                    }
-                  });
-              }
-            }, 50);
-            return;
-          }
+            // Retry unmuted on StrictMode abort without muting
+            if (errorName === 'AbortError') {
+              retryTimer = setTimeout(tryPlayUnmuted, 50);
+              return;
+            }
 
-          v.muted = true;
-          v.play().catch(() => {});
-          setIsMuted(true);
-        });
-    }
+            // Browser strictly blocks unmuted autoplay before first user gesture:
+            // start video immediately so screen is never black/stuck, and unmute on first touch/click
+            videoRef.current.muted = true;
+            setIsMuted(true);
+            videoRef.current.play().catch(() => {});
+          });
+      }
+    };
+
+    tryPlayUnmuted();
 
     const gestureEvents = ['touchstart', 'touchend', 'pointerdown', 'mousedown', 'keydown', 'click'];
-    const handleFirstGesture = () => unlockAudio();
+    const handleFirstGesture = () => {
+      const vid = videoRef.current;
+      if (!vid) return;
+      if (vid.muted || vid.paused) {
+        unlockAudio();
+      }
+    };
 
     gestureEvents.forEach((evt) => {
       window.addEventListener(evt, handleFirstGesture, { passive: true });
@@ -89,6 +94,7 @@ export default function LoadingScreen() {
 
     return () => {
       cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
       gestureEvents.forEach((evt) => {
         window.removeEventListener(evt, handleFirstGesture);
       });
@@ -101,50 +107,48 @@ export default function LoadingScreen() {
         <motion.div
           id="loading-screen"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } }}
           onClick={unlockAudio}
-          className="fixed inset-0 z-[10001] bg-[#0d0404] flex flex-col items-center justify-between overflow-hidden select-none px-4 py-6 sm:px-8 sm:py-8"
+          className="fixed inset-0 z-[10001] bg-black overflow-hidden select-none"
         >
-          {/* Subtle warm crimson & champagne-gold radial vignette */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.14)_0%,transparent_55%),radial-gradient(ellipse_at_bottom,rgba(185,28,28,0.22)_0%,transparent_60%)] pointer-events-none" />
+          {/* Fullscreen video on both desktop and mobile */}
+          <video
+            ref={videoRef}
+            src="/videos/intro.mp4"
+            playsInline
+            preload="auto"
+            onEnded={finishIntro}
+            onVolumeChange={(e) => setIsMuted(e.currentTarget.muted)}
+            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none transform-gpu"
+          />
 
-          {/* Clean top header bar (in flex flow so it never overlaps the video on small phones) */}
-          <div className="relative z-10 w-full max-w-5xl flex items-center justify-between gap-3">
+          {/* Subtle top & bottom gradient scrims for crisp UI contrast */}
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/65 via-black/25 to-transparent pointer-events-none z-10" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 via-black/25 to-transparent pointer-events-none z-10" />
+
+          {/* Clean top header bar */}
+          <div className="absolute inset-x-0 top-0 z-20 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:pt-6 flex items-center justify-between gap-3 pointer-events-none">
             <div className="flex items-center gap-2.5">
               <img
                 src="/images/logo_new.jpg"
                 alt="3COVANGOC Logo"
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-amber-400/40 shrink-0"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-amber-400/50 shrink-0"
               />
-              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-white/90">
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-white/95 drop-shadow">
                 3COVANGOC
               </span>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-black/30 px-3 py-1 backdrop-blur-md">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-black/35 px-3 py-1 backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200/90">
+              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200/95">
                 Xuân 2027
               </span>
             </div>
           </div>
 
-          {/* Square 1:1 H.264 intro video framed cleanly across all viewports */}
-          <div className="relative z-10 my-auto w-full flex items-center justify-center py-4">
-            <div className="relative w-[min(92vw,520px)] max-h-[60dvh] md:max-h-[68vh] md:w-auto aspect-square rounded-2xl overflow-hidden border border-amber-400/25 bg-black shadow-[0_24px_80px_rgba(0,0,0,0.75)] transform-gpu">
-              <video
-                ref={videoRef}
-                src="/videos/intro.mp4"
-                playsInline
-                preload="auto"
-                onEnded={finishIntro}
-                className="w-full h-full object-contain pointer-events-none transform-gpu"
-              />
-            </div>
-          </div>
-
           {/* Clean bottom action bar */}
-          <div className="relative z-10 w-full max-w-5xl flex items-center justify-between gap-3 pb-[env(safe-area-inset-bottom)]">
+          <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-7 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               {isMuted ? (
                 <button
@@ -153,13 +157,13 @@ export default function LoadingScreen() {
                     e.stopPropagation();
                     unlockAudio();
                   }}
-                  className="inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/25 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200 transition-colors cursor-pointer backdrop-blur-md"
+                  className="inline-flex items-center gap-2 rounded-full border border-amber-400/45 bg-black/45 hover:bg-black/65 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200 transition-colors cursor-pointer backdrop-blur-md"
                 >
                   <Volume2 size={14} className="shrink-0" />
                   <span>Bật âm thanh</span>
                 </button>
               ) : (
-                <span className="hidden sm:inline text-[10px] uppercase tracking-[0.26em] text-white/40">
+                <span className="hidden sm:inline text-[10px] uppercase tracking-[0.26em] text-white/60 drop-shadow">
                   Chúc mừng năm mới · An khang thịnh vượng
                 </span>
               )}
@@ -171,7 +175,7 @@ export default function LoadingScreen() {
                 e.stopPropagation();
                 finishIntro();
               }}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 hover:border-white/30 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/85 hover:text-white transition-colors cursor-pointer backdrop-blur-md"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/40 hover:bg-black/65 hover:border-white/45 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/95 transition-colors cursor-pointer backdrop-blur-md"
             >
               <span>Bỏ qua</span>
               <SkipForward size={13} />
