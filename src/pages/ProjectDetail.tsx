@@ -86,16 +86,17 @@ export default function ProjectDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white pt-24 pb-20 relative z-20">
+    <div className="min-h-screen bg-[#0A0A0A] text-white pt-5 sm:pt-6 pb-20 relative z-20">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-20">
 
-        {/* Top Breadcrumb Back Navigation */}
-        <div className="mb-8">
+        {/* Compact Back Navigation */}
+        <div className="mb-4 sm:mb-5">
           <Link
             to="/#projects"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-neutral-400 hover:text-studio-gold transition-colors py-2 px-4 rounded-full bg-white/5 border border-white/10"
+            className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400 hover:text-studio-gold transition-colors py-2 px-3.5 rounded-full bg-white/5 border border-white/10"
           >
             <ArrowLeft size={14} />
+            <span>Quay lại</span>
           </Link>
         </div>
 

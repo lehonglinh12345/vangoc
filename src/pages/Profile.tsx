@@ -193,7 +193,7 @@ export default function Profile() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white pt-24 pb-20">
+    <div className="min-h-screen bg-[#0A0A0A] text-white pt-6 sm:pt-8 pb-20">
       {/* Hidden file input for direct avatar upload */}
       <input
         ref={fileInputRef}
