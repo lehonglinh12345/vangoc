@@ -57,10 +57,30 @@ const playSoftChime = (type: 'open' | 'reply' | 'blessing' = 'reply') => {
 
 const SPRING_BLESSINGS = [
   'Năm 2027 chúc cưng slay xuyên biên giới, ví dày tiền ting ting, deadline né xa tám thước nha!',
-  'Xuân Đinh Mùi 2027 chúc cưng visual đỉnh nóc kịch trần, mood luôn xanh mướt, vibe lúc nào cũng 10 điểm không có nhưng.',
+  'Xuân Đinh Mùi 2027 chúc cưng visual đỉnh nóc kịch trần, mood luôn xanh mướt, vibe 10 điểm không có nhưng.',
   'Chúc năm mới làm đâu trúng đó, crush tự đổ, sức khỏe full cây, còn lại để vũ trụ lo!',
   'Cảm ơn cưng đã ghé 3COVANGOC nha. Chúc 2027 phát sáng như đèn lồng đêm thu luôn nè!',
+  'Tết 2027 chúc cưng sáng mở mắt có tin vui, trưa ăn ngon hết sảy, tối ngủ thẳng giấc không lo gì hết!',
+  'Xin vía 2027 cho cưng: việc nhẹ lương cao, đồng nghiệp đáng yêu, khách hàng duyệt ngay lần đầu!',
+  'Chúc gia đình cưng năm Đinh Mùi êm ấm, sum vầy tiếng cười, lúc nào cũng bình an như mâm cơm ngày Tết.',
+  'Năm mới bớt nghĩ nhiều, thêm cười nhiều, tiền vào như nước mà chi tiêu vẫn tỉnh táo nha cưng!',
+  'Chúc cưng 2027 mở khóa hết ước mơ tồn đọng từ 2026 — hành trình nào cũng mượt mà trọn vẹn!',
+  'Kính chúc năm mới an khang thịnh vượng, vạn sự hanh thông, gặp toàn người tử tế và cơ hội xịn!',
+  'Vía lành 2027 bay thẳng tới cưng nè: học gì hiểu nhanh, làm gì ra tiền, đi đâu cũng gặp may!',
+  'Chúc cưng một năm mới rực rỡ theo đúng chất riêng của mình, không cần chạy đua với ai hết nha!',
+  'Xuân sang phúc lộc đầy nhà, tâm an trí sáng, năng lượng lúc nào cũng đầy pin 100%!',
+  'Chúc 2027 của cưng như phim hoạt hình 3D xịn: kịch bản cuốn, nhân vật dễ thương và kết thúc viên mãn!',
 ];
+
+let lastBlessingIdx = -1;
+const pickNextBlessing = () => {
+  let idx = Math.floor(Math.random() * SPRING_BLESSINGS.length);
+  if (SPRING_BLESSINGS.length > 1 && idx === lastBlessingIdx) {
+    idx = (idx + 1) % SPRING_BLESSINGS.length;
+  }
+  lastBlessingIdx = idx;
+  return SPRING_BLESSINGS[idx];
+};
 
 const QUICK_PROMPTS = [
   'Phim nào slay nhất?',
@@ -93,7 +113,7 @@ function getMascotReply(raw: string): { text: string; action?: ChatAction; isBle
 
   if (/(tet|xuan|chuc|nam moi|2027|li xi|may man|via)/.test(q)) {
     return {
-      text: SPRING_BLESSINGS[Math.floor(Math.random() * SPRING_BLESSINGS.length)],
+      text: pickNextBlessing(),
       isBlessing: true,
     };
   }
@@ -109,9 +129,15 @@ function getMascotReply(raw: string): { text: string; action?: ChatAction; isBle
       action: { label: 'Coi Rực Sáng Đêm Thu →', target: '/project/project-2' },
     };
   }
+  if (/(book|bao gia|gia ca|dat hang|lam phim|hop tac|dich vu|service|motion|branding|edit|storytelling|thue)/.test(q)) {
+    return {
+      text: 'Kèo nào studio cũng cân đẹp: Hoạt hình 3D, Motion Graphics, Branding Design, Video Editing, Storytelling tới Sản xuất trọn gói. Quăng brief qua mục Liên hệ là team chốt deal mượt như bơ!',
+      action: { label: 'Chốt kèo liên hệ →', target: '#contact' },
+    };
+  }
   if (/(phim|xem gi|du an|trailer|hay|slay|youtube|project)/.test(q)) {
     return {
-      text: 'Hỏi đúng người rồi cưng! Hiện studio có 2 con cưng: “Nhà Có Giỗ” (10:24 — hài mà thấm) và “Rực Sáng Đêm Thu” (8:52 — vibe Trung Thu hết nước chấm). Coi cái nào trước cũng slay!',
+      text: 'Hỏi đúng người rồi cưng! Hiện studio có 2 con cưng: “Nhà Có Giỗ” và “Rực Sáng Đêm Thu”. Coi cái nào trước cũng slay!',
       action: { label: 'Lướt kho phim →', target: '#projects' },
     };
   }
@@ -125,12 +151,6 @@ function getMascotReply(raw: string): { text: string; action?: ChatAction; isBle
     return {
       text: 'Spotlight xin chiếu vào Biệt đội Nhà Ba Cô: Lê Kim Thơ (2D Designer & Support 3D), Lê Tiến Phát (3D Modeling & Rendering), Trịnh Chí Bảo (Animation & Post-Production). Còn cái web xịn mịn này là do Lê Hồng Lỉnh code đó nha!',
       action: { label: 'Soi profile team →', target: '#team' },
-    };
-  }
-  if (/(dich vu|service|3d|motion|branding|edit|storytelling|bao gia|gia|dat hang|lam phim|book)/.test(q)) {
-    return {
-      text: 'Kèo nào studio cũng cân đẹp: Hoạt hình 3D, Motion Graphics, Branding Design, Video Editing, Storytelling tới Sản xuất trọn gói. Quăng brief qua mục Liên hệ là team chốt deal mượt như bơ!',
-      action: { label: 'Chốt kèo liên hệ →', target: '#contact' },
     };
   }
   if (/(lien he|sdt|so dien thoai|hotline|email|mail|goi|facebook|tiktok|instagram)/.test(q)) {
@@ -249,7 +269,7 @@ export default function MascotCompanion() {
   }, []);
 
   const showSpamWarning = (durationMs = 2400) => {
-    setSpamNotice('tutu để chụy từng câu cưng ơi');
+    setSpamNotice('bình tĩnh cưng ơi để chụy trả lời');
     if (spamTimerRef.current) clearTimeout(spamTimerRef.current);
     spamTimerRef.current = setTimeout(() => {
       setSpamNotice(null);
