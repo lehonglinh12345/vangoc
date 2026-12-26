@@ -49,7 +49,7 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
     <section
       id="home"
       ref={heroRef}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-16"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 sm:pt-28 pb-16 sm:pb-20"
     >
       {/* Background with Ambient Gradients */}
       <div className="absolute inset-0 z-0 bg-[#0A0A0A]">
@@ -67,68 +67,54 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
             />
           </AnimatePresence>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-transparent opacity-70 z-10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/25 to-[#0A0A0A]/40 opacity-85 z-10" />
 
-        {/* Tết Đinh Mùi 2027 Atmosphere: Floating Lanterns, Red Envelopes & Spring Blossoms */}
+        {/* Subtle warm golden ambient bokeh particles */}
         <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
-          {[...Array(7)].map((_, i) => {
-            const icons = ['🏮', '🌸', '🧧', '🌼', '🏮', '🌸', '🌼'];
-            return (
-              <motion.div
-                key={`tet-orb-${i}`}
-                className="absolute -bottom-20 select-none flex flex-col items-center"
-                initial={{
-                  x: `${(i * 14 + 5) % 95}vw`,
-                  scale: 0.7 + (i % 3) * 0.2,
-                  opacity: 0.65
-                }}
-                animate={{
-                  y: ["0vh", "-125vh"],
-                  x: [
-                    `${(i * 14 + 5) % 95}vw`,
-                    `${((i * 14 + 5) % 95) + (i % 2 === 0 ? 8 : -8)}vw`,
-                    `${(i * 14 + 5) % 95}vw`
-                  ],
-                  opacity: [0, 0.9, 0.9, 0]
-                }}
-                transition={{
-                  duration: 18 + (i * 3),
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: -(i * 3.5)
-                }}
-              >
-                <div className="relative">
-                  <span className={i % 2 === 0 ? "text-2xl md:text-3xl" : "text-xl md:text-2xl opacity-90"}>
-                    {icons[i % icons.length]}
-                  </span>
-                </div>
-                {/* Floating golden stardust trail */}
-                <div className="w-1 h-3 mt-1 bg-gradient-to-b from-amber-300/60 to-transparent blur-[1px]" />
-              </motion.div>
-            );
-          })}
+          {[...Array(5)].map((_, i) => (
+            <motion.div
+              key={`spring-bokeh-${i}`}
+              className="absolute -bottom-10 rounded-full"
+              style={{
+                left: `${(i * 19 + 10) % 90}vw`,
+                width: `${4 + (i % 3) * 2}px`,
+                height: `${4 + (i % 3) * 2}px`,
+                background: i % 2 === 0 ? 'rgba(251, 191, 36, 0.55)' : 'rgba(244, 166, 180, 0.45)',
+                boxShadow: i % 2 === 0 ? '0 0 12px rgba(251, 191, 36, 0.6)' : '0 0 10px rgba(244, 166, 180, 0.5)',
+              }}
+              animate={{
+                y: ['0vh', '-115vh'],
+                opacity: [0, 0.75, 0.5, 0],
+              }}
+              transition={{
+                duration: 18 + i * 4,
+                repeat: Infinity,
+                ease: 'linear',
+                delay: -(i * 4),
+              }}
+            />
+          ))}
         </div>
 
-        {/* Radial Lighting Orbs - Tết Crimson Red & Imperial Gold Blend */}
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[radial-gradient(circle,rgba(220,38,38,0.22)_0%,rgba(0,0,0,0)_70%)] rounded-full z-1 transform-gpu pointer-events-none hidden md:block" />
-        <div className="absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-[radial-gradient(circle,rgba(245,158,11,0.18)_0%,rgba(0,0,0,0)_70%)] rounded-full z-1 transform-gpu pointer-events-none hidden md:block" />
+        {/* Radial Lighting Orbs - Refined Crimson & Warm Gold */}
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[radial-gradient(circle,rgba(185,28,28,0.16)_0%,rgba(0,0,0,0)_70%)] rounded-full z-1 transform-gpu pointer-events-none hidden md:block" />
+        <div className="absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-[radial-gradient(circle,rgba(245,158,11,0.12)_0%,rgba(0,0,0,0)_70%)] rounded-full z-1 transform-gpu pointer-events-none hidden md:block" />
       </div>
 
-      {/* Floating Animated Geometric Elements with Tết Gold & Crimson Accents */}
+      {/* Minimal Floating Geometric Accents */}
       <motion.div
-        className="absolute top-1/3 left-10 w-24 h-24 border border-red-500/35 rotate-45 rounded-lg md:backdrop-blur-sm z-10 pointer-events-none hidden lg:block shadow-[0_0_20px_rgba(220,38,38,0.18)]"
-        animate={{ rotate: 405, y: [0, -20, 0] }}
-        transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
+        className="absolute top-1/3 left-10 w-24 h-24 border border-amber-400/15 rotate-45 rounded-lg md:backdrop-blur-[2px] z-10 pointer-events-none hidden lg:block"
+        animate={{ rotate: 405, y: [0, -18, 0] }}
+        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
       />
       <motion.div
-        className="absolute bottom-1/4 right-10 w-32 h-32 border border-amber-400/35 -rotate-12 rounded-full md:backdrop-blur-sm z-10 pointer-events-none hidden lg:block shadow-[0_0_20px_rgba(245,158,11,0.18)]"
-        animate={{ scale: [1, 1.06, 1], y: [0, 20, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute bottom-1/4 right-10 w-32 h-32 border border-red-500/15 -rotate-12 rounded-full md:backdrop-blur-[2px] z-10 pointer-events-none hidden lg:block"
+        animate={{ scale: [1, 1.05, 1], y: [0, 16, 0] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      <div className="container mx-auto px-6 relative z-20">
-        <div className="grid grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="container mx-auto px-5 sm:px-6 relative z-20">
+        <div className="grid grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
 
           {/* Left Column: Typography and CTAs */}
           <motion.div
@@ -144,17 +130,16 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
             }}
             className="col-span-12 xl:col-span-7 text-left will-change-opacity"
           >
-            {/* Tết Đinh Mùi 2027 Seasonal Special Badge */}
+            {/* Editorial Seasonal Pill */}
             <motion.div
               variants={{
                 hidden: { opacity: 0, y: -10 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
               }}
-              className="inline-flex items-center gap-2 px-3.5 py-1 mb-5 rounded-full bg-gradient-to-r from-red-600/30 via-amber-500/25 to-yellow-500/20 border border-amber-400/45 text-amber-200 text-xs font-bold tracking-widest uppercase backdrop-blur-md shadow-[0_0_20px_rgba(245,158,11,0.3)] select-none"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-5 rounded-full bg-black/40 border border-amber-400/25 text-amber-200/90 text-[10px] sm:text-[11px] font-semibold tracking-[0.26em] uppercase backdrop-blur-md select-none"
             >
-              <span className="text-sm animate-bounce">🧧</span>
-              <span>TẾT ĐINH MÙI 2027 • 3COVANGOC STUDIO</span>
-              <span className="text-sm">🌸🌼</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              <span>Xuân Đinh Mùi · 2027</span>
             </motion.div>
 
             {/* Tag */}
@@ -163,7 +148,7 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
                 hidden: { opacity: 0, x: -20 },
                 visible: { opacity: 1, x: 0, transition: { duration: 0.8 } },
               }}
-              className="editorial-tag mb-6"
+              className="editorial-tag mb-4 sm:mb-6"
             >
               <span /> {t.hero.tag}
             </motion.h2>
@@ -178,10 +163,10 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
                   transition: { duration: 1.2, ease: [0.76, 0, 0.24, 1] },
                 },
               }}
-              className="text-5xl sm:text-7xl md:text-8xl font-black text-white mb-8 leading-[0.92] tracking-tighter will-change-transform"
+              className="text-4xl sm:text-6xl md:text-7xl xl:text-8xl font-black text-white mb-6 sm:mb-8 leading-[0.94] tracking-tighter will-change-transform"
             >
               {t.hero.title1} <br />
-              <span className="inline-block px-2 py-1 text-transparent bg-clip-text bg-gradient-to-r from-studio-red via-rose-400 to-studio-wine italic font-serif">
+              <span className="inline-block pr-2 py-0.5 text-transparent bg-clip-text bg-gradient-to-r from-studio-red via-amber-400 to-rose-400 italic font-serif">
                 {t.hero.title2}
               </span>
               <br />
@@ -194,7 +179,7 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
                 hidden: { opacity: 0, y: 20 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.8 } },
               }}
-              className="max-w-md text-white/60 text-sm md:text-base mb-10 font-light leading-relaxed border-l-2 border-studio-wine pl-4"
+              className="max-w-md text-white/65 text-sm md:text-base mb-8 sm:mb-10 font-light leading-relaxed border-l border-amber-400/50 pl-4"
             >
               {t.hero.desc}
             </motion.p>
@@ -205,15 +190,15 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
                 hidden: { opacity: 0, scale: 0.95 },
                 visible: { opacity: 1, scale: 1, transition: { duration: 0.5 } },
               }}
-              className="flex flex-wrap items-center gap-5"
+              className="flex flex-wrap items-center gap-3 sm:gap-5"
             >
               <div className="group relative">
-                <div className="absolute -inset-2 bg-studio-red opacity-25 blur group-hover:opacity-60 transition duration-500 rounded-lg" />
+                <div className="absolute -inset-1.5 bg-studio-red opacity-20 blur group-hover:opacity-45 transition duration-500 rounded-md" />
                 <motion.button
                   onClick={() => scrollToSection('projects')}
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="relative px-8 sm:px-10 py-4 bg-studio-red text-white font-bold uppercase tracking-widest text-xs transition-all cursor-pointer shadow-lg shadow-studio-red/30 rounded-sm"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="relative px-6 sm:px-9 py-3.5 sm:py-4 bg-studio-red text-white font-bold uppercase tracking-[0.18em] text-[11px] sm:text-xs transition-all cursor-pointer shadow-lg shadow-studio-red/25 rounded-sm"
                 >
                   {t.hero.viewProjects}
                 </motion.button>
@@ -221,9 +206,9 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
 
               <motion.button
                 onClick={() => scrollToSection('contact')}
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                className="px-8 sm:px-10 py-4 border border-white/20 text-white font-bold uppercase tracking-widest text-xs hover:bg-white/10 transition-all text-center cursor-pointer rounded-sm"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="px-6 sm:px-9 py-3.5 sm:py-4 border border-white/20 text-white font-bold uppercase tracking-[0.18em] text-[11px] sm:text-xs hover:bg-white/10 transition-all text-center cursor-pointer rounded-sm"
               >
                 {t.hero.sendEmail}
               </motion.button>
@@ -236,7 +221,7 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, delay: 0.4, ease: [0.76, 0, 0.24, 1] }}
             viewport={{ once: true }}
-            className="col-span-12 xl:col-span-5 relative mt-6 xl:mt-0 max-w-xs sm:max-w-sm md:max-w-md xl:max-w-[480px] 2xl:max-w-[540px] ml-0 mr-auto xl:ml-auto xl:mr-0 w-full will-change-transform"
+            className="col-span-12 xl:col-span-5 relative mt-4 xl:mt-0 w-full max-w-full sm:max-w-lg xl:max-w-[490px] 2xl:max-w-[540px] mx-auto xl:ml-auto xl:mr-0 will-change-transform"
           >
             <div className="relative group cursor-pointer" onClick={() => onOpenTrailerModal(bgIndex)}>
               {/* Radial glow */}
@@ -311,7 +296,7 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
       <motion.div
         style={{ opacity: scrollIndicatorOpacity }}
         onClick={() => scrollToSection('about')}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 will-change-opacity cursor-pointer z-20 group"
+        className="hidden sm:flex absolute bottom-6 left-1/2 -translate-x-1/2 flex-col items-center gap-2 will-change-opacity cursor-pointer z-20 group"
       >
         <span className="text-[9px] uppercase tracking-[0.3em] text-white/40 group-hover:text-studio-gold transition-colors">
           {t.hero.scroll}

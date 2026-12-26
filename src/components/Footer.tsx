@@ -147,8 +147,8 @@ export default function Footer() {
           <p className="flex items-center gap-1.5 flex-wrap justify-center md:justify-start">
             <span>{t.footer.copyright}</span>
             <span className="text-neutral-600 hidden sm:inline">•</span>
-            <span className="text-amber-300 font-semibold inline-flex items-center gap-1">
-              <span>🌸</span> Chúc Mừng Năm Mới • An Khang Thịnh Vượng 2027 <span>🧧🌼</span>
+            <span className="text-amber-200/80 font-medium tracking-wide">
+              Xuân Đinh Mùi 2027 · An Khang Thịnh Vượng
             </span>
           </p>
 

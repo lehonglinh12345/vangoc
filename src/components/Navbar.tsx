@@ -92,69 +92,54 @@ export default function Navbar() {
         initial={{ y: -100 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 py-6 px-6 lg:px-12 flex justify-between items-center will-change-transform ${isScrolled || mobileMenuOpen
-          ? 'bg-[#0A0A0A]/90 md:bg-[#0A0A0A]/85 backdrop-blur-md py-4 border-b border-white/5 shadow-2xl'
-          : 'bg-transparent shadow-none'
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 px-4 sm:px-6 lg:px-12 flex justify-between items-center will-change-transform ${isScrolled || mobileMenuOpen
+          ? 'bg-[#0A0A0A]/90 md:bg-[#0A0A0A]/85 backdrop-blur-md py-3.5 sm:py-4 border-b border-white/5 shadow-2xl'
+          : 'bg-transparent py-4 sm:py-5 shadow-none'
           }`}
       >
         {/* Brand Logo */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
           <Link
             to="/"
             onClick={() => {
               if (isHomePage) window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="relative w-12 h-12 md:w-14 md:h-14 shrink-0 group cursor-pointer"
+            className="relative w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 shrink-0 group cursor-pointer"
           >
-            <div className="absolute inset-0 rounded-full bg-studio-red/20 blur-2xl group-hover:bg-studio-red/40 transition-all duration-700" />
-            <div className="absolute inset-0 rounded-full border border-white/10 border-t-studio-red animate-spin [animation-duration:8s]" />
-            <div className="absolute inset-0 rounded-full border border-amber-400/40 animate-ping opacity-30" />
-            <div className="relative w-full h-full rounded-full bg-black/50 backdrop-blur-md border border-white/10 flex items-center justify-center overflow-hidden shadow-[0_0_30px_rgba(255,0,0,0.15)] group-hover:scale-110 transition-all duration-500">
+            <div className="absolute inset-0 rounded-full bg-studio-red/15 blur-xl group-hover:bg-studio-red/30 transition-all duration-700" />
+            <div className="absolute inset-0 rounded-full border border-white/10 border-t-amber-400/70 animate-spin [animation-duration:10s]" />
+            <div className="relative w-full h-full rounded-full bg-black/50 backdrop-blur-md border border-amber-400/20 flex items-center justify-center overflow-hidden shadow-[0_0_24px_rgba(220,38,38,0.12)] group-hover:scale-105 transition-all duration-500">
               <img
                 src="/images/logo_new.jpg"
                 alt="3covangoc Studio Logo"
-                className="w-full h-full object-cover rounded-full drop-shadow-[0_0_15px_rgba(255,0,0,0.45)] group-hover:rotate-6 transition-transform duration-500"
+                className="w-full h-full object-cover rounded-full transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-              <div className="absolute inset-0 bg-studio-red/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             </div>
-
-            {/* Cute Tết Accent on Studio Logo */}
-            <span
-              className="absolute -top-1.5 -right-1 text-base select-none pointer-events-none filter drop-shadow-[0_0_8px_rgba(245,158,11,0.9)] animate-bounce"
-              title="Chúc Mừng Năm Mới 2027!"
-            >
-              🧧
-            </span>
           </Link>
-          <Link to="/" className="block">
-            <div className="w-28 sm:w-56 md:w-64 overflow-hidden relative group">
+          <Link to="/" className="block min-w-0">
+            <div className="w-32 sm:w-52 md:w-60 overflow-hidden relative group [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
               <style>{`
                 @keyframes marquee-infinite {
                   0%   { transform: translateX(0); }
                   100% { transform: translateX(-50%); }
                 }
                 .marquee-track {
-                  animation: marquee-infinite 12s linear infinite;
+                  animation: marquee-infinite 14s linear infinite;
                   will-change: transform;
                 }
               `}</style>
               <div className="marquee-track flex whitespace-nowrap items-center">
                 {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="pr-8 flex items-center shrink-0">
-                    <span className="text-lg md:text-xl font-black tracking-widest uppercase text-amber-300 group-hover:text-yellow-200 transition-colors drop-shadow-[0_0_10px_rgba(245,158,11,0.65)] flex items-center gap-2">
-                      <span className="text-xl">🏮</span> 3COVANGOC STUDIO <span className="text-xl">🌸🌼</span>
+                  <div key={i} className="pr-6 flex items-center shrink-0">
+                    <span className="text-sm sm:text-base md:text-lg font-extrabold tracking-[0.18em] uppercase text-white group-hover:text-amber-200 transition-colors flex items-center gap-3">
+                      <span>3COVANGOC STUDIO</span>
+                      <span className="w-1.5 h-1.5 rotate-45 bg-amber-400/80 inline-block shrink-0" />
                     </span>
                   </div>
                 ))}
               </div>
-              {/* Fade edges */}
-              <div className="absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-neutral-950 to-transparent pointer-events-none" />
-              <div className="absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-neutral-950 to-transparent pointer-events-none" />
             </div>
-
           </Link>
-
         </div>
 
         {/* Desktop Navigation Links */}
