@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Phone, Mail, Facebook, Youtube, CheckCircle2, Loader2, RotateCcw } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { saveContactInquiry } from '../services/db';
 import ConfirmModal from './ConfirmModal';
@@ -17,7 +17,6 @@ export default function Contact() {
 
   const isDirty = Boolean(name.trim() || email.trim() || message.trim());
 
-  // Prevent accidental page unload when user has unsaved text
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (isDirty) {
@@ -47,9 +46,7 @@ export default function Contact() {
 
     setIsSubmitting(true);
     try {
-      // Save directly to Firestore database
       await saveContactInquiry({ name: cleanName, email: cleanEmail, service, message: cleanMessage });
-
       setIsSubmitted(true);
       handleResetForm();
       setTimeout(() => setIsSubmitted(false), 6000);
@@ -66,10 +63,11 @@ export default function Contact() {
       const parts = title.split('BẮT ĐẦU');
       return (
         <>
-          {parts[0]} <br />
-          <span className="inline-block px-2 py-1 text-transparent bg-clip-text bg-gradient-to-r from-studio-red to-studio-wine italic font-serif">
+          {parts[0]}
+          <br />
+          <span className="font-serif italic font-semibold text-studio-red">
             BẮT ĐẦU
-          </span>{' '}
+          </span>
           <br />
           {parts[1]}
         </>
@@ -79,10 +77,11 @@ export default function Contact() {
       const parts = title.split('BEGINS');
       return (
         <>
-          {parts[0]} <br />
-          <span className="inline-block px-2 py-1 text-transparent bg-clip-text bg-gradient-to-r from-studio-red to-studio-wine italic font-serif">
+          {parts[0]}
+          <br />
+          <span className="font-serif italic font-semibold text-studio-red">
             BEGINS
-          </span>{' '}
+          </span>
           <br />
           {parts[1]}
         </>
@@ -92,121 +91,98 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="min-h-screen py-24 md:py-32 bg-transparent overflow-hidden flex items-center">
-      <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          
-          {/* Left Column: Direct Contact & Info */}
+    <section
+      id="contact"
+      className="py-24 sm:py-32 relative overflow-hidden border-t border-white/5"
+    >
+      <div className="container mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-20 items-start">
+          {/* Left: Clean Call-Sheet Contact Info (no boxed icon badges) */}
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1 }}
-            viewport={{ once: true, margin: "-100px" }}
-            className="will-change-transform"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, margin: '-80px' }}
+            className="lg:col-span-6"
           >
-            <h2 className="editorial-tag mb-8">
+            <h2 className="editorial-tag mb-7">
               <span /> {t.contact.tag}
             </h2>
 
-            <h3 className="text-4xl sm:text-5xl md:text-7xl font-bold mb-6 md:mb-10 leading-[1.05] tracking-tighter text-white">
+            <h3 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.02] tracking-[-0.03em] text-white mb-7">
               {renderTitle()}
             </h3>
 
-            <p className="text-neutral-400 text-sm md:text-base mb-12 max-w-md leading-relaxed border-l-2 border-studio-wine pl-4">
+            <p className="text-neutral-400 text-sm sm:text-base mb-12 max-w-md leading-relaxed">
               {t.contact.desc}
             </p>
 
-            <div className="space-y-4 md:space-y-6">
-              {/* Phone */}
-              <a
-                href="tel:0842992493"
-                className="flex items-center gap-4 md:gap-6 group cursor-pointer w-fit"
-              >
-                <div className="w-12 h-12 md:w-14 md:h-14 bg-studio-wine/30 rounded-xl md:rounded-2xl flex items-center justify-center border border-white/5 group-hover:bg-studio-red group-hover:border-studio-red/30 transition-all shrink-0">
-                  <Phone size={20} className="text-studio-gold group-hover:text-white" />
-                </div>
-                <div>
-                  <p className="text-white/40 text-[10px] uppercase tracking-widest mb-0.5">
-                    {t.contact.phone}
-                  </p>
-                  <p className="text-base md:text-xl font-bold hover:text-studio-red transition-colors text-white">
-                    084 299 2493 (TRÍ BẢO)
-                  </p>
-                </div>
+            <div className="space-y-7 max-w-md border-t border-white/10 pt-8">
+              <a href="tel:0842992493" className="block group">
+                <p className="text-[10px] uppercase tracking-[0.26em] text-neutral-400 mb-1">
+                  {t.contact.phone}
+                </p>
+                <p className="text-xl sm:text-2xl font-bold text-white group-hover:text-studio-gold transition-colors">
+                  084 299 2493 <span className="text-sm font-normal text-neutral-400">(Trí Bảo)</span>
+                </p>
               </a>
 
-              {/* Email */}
-              <a
-                href="mailto:3covangocstudio@gmail.com"
-                className="flex items-center gap-4 md:gap-6 group cursor-pointer w-fit"
-              >
-                <div className="w-12 h-12 md:w-14 md:h-14 bg-studio-wine/30 rounded-xl md:rounded-2xl flex items-center justify-center border border-white/5 group-hover:bg-studio-red group-hover:border-studio-red/30 transition-all shrink-0">
-                  <Mail size={20} className="text-studio-gold group-hover:text-white" />
-                </div>
-                <div>
-                  <p className="text-white/40 text-[10px] uppercase tracking-widest mb-0.5">
-                    {t.contact.email}
-                  </p>
-                  <p className="text-base md:text-xl font-bold hover:text-studio-red transition-colors text-white">
-                    3covangocstudio@gmail.com
-                  </p>
-                </div>
+              <a href="mailto:3covangocstudio@gmail.com" className="block group">
+                <p className="text-[10px] uppercase tracking-[0.26em] text-neutral-400 mb-1">
+                  {t.contact.email}
+                </p>
+                <p className="text-lg sm:text-2xl font-bold text-white group-hover:text-studio-gold transition-colors break-all">
+                  3covangocstudio@gmail.com
+                </p>
               </a>
 
-              {/* Social Channels */}
-              <div className="pt-4 flex items-center gap-3">
+              <div className="pt-2 flex flex-wrap items-center gap-6 text-xs font-semibold uppercase tracking-[0.22em] text-neutral-400">
                 <a
                   href="https://www.facebook.com/3covangocstudio"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-11 h-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-blue-600 transition-colors"
-                  title="Facebook"
+                  className="link-sweep hover:text-studio-gold"
                 >
-                  <Facebook size={18} />
+                  Facebook →
                 </a>
                 <a
                   href="https://www.youtube.com/@3covangocstudio"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-11 h-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-red-600 transition-colors"
-                  title="YouTube"
+                  className="link-sweep hover:text-studio-gold"
                 >
-                  <Youtube size={18} />
+                  YouTube →
                 </a>
                 <a
                   href="https://www.tiktok.com/@3covangocstudio"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-11 h-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/70 hover:text-white hover:bg-neutral-800 transition-colors"
-                  title="TikTok"
+                  className="link-sweep hover:text-studio-gold"
                 >
-                  <span className="font-bold text-xs">TT</span>
+                  TikTok →
                 </a>
               </div>
             </div>
           </motion.div>
 
-          {/* Right Column: Interactive Inquiry Form */}
+          {/* Right: Editorial Underline Form */}
           <motion.div
             id="contact-form"
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 0.2 }}
-            viewport={{ once: true, margin: "-100px" }}
-            className="glass-card p-8 md:p-12 rounded-3xl border-white/10 shadow-2xl relative"
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.1 }}
+            viewport={{ once: true, margin: '-80px' }}
+            className="lg:col-span-6 studio-card p-8 sm:p-11 rounded-2xl relative"
           >
             {isSubmitted && (
-              <div className="mb-6 p-4 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 flex items-center gap-3">
-                <CheckCircle2 size={20} className="shrink-0" />
-                <span className="text-xs sm:text-sm font-medium">
-                  Cảm ơn bạn! Thông tin của bạn đã được lưu vào hệ thống cơ sở dữ liệu của Studio và sẵn sàng phản hồi.
-                </span>
+              <div className="mb-6 pb-4 border-b border-emerald-500/40 text-emerald-400 text-sm">
+                Cảm ơn bạn! Thông tin đã được lưu và studio sẽ sớm phản hồi.
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-7">
               <div>
-                <label className="block text-white/60 text-[10px] uppercase font-bold tracking-widest mb-2">
+                <label className="block text-[10px] uppercase font-semibold tracking-[0.24em] text-neutral-400 mb-1">
                   {t.contact.form.name}
                 </label>
                 <input
@@ -216,12 +192,12 @@ export default function Contact() {
                   onChange={(e) => setName(e.target.value)}
                   required
                   placeholder={t.contact.form.placeholderName}
-                  className="w-full bg-black/40 border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-studio-red transition-colors"
+                  className="studio-input"
                 />
               </div>
 
               <div>
-                <label className="block text-white/60 text-[10px] uppercase font-bold tracking-widest mb-2">
+                <label className="block text-[10px] uppercase font-semibold tracking-[0.24em] text-neutral-400 mb-1">
                   {t.contact.form.email}
                 </label>
                 <input
@@ -231,29 +207,37 @@ export default function Contact() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   placeholder={t.contact.form.placeholderEmail}
-                  className="w-full bg-black/40 border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-studio-red transition-colors"
+                  className="studio-input"
                 />
               </div>
 
               <div>
-                <label className="block text-white/60 text-[10px] uppercase font-bold tracking-widest mb-2">
+                <label className="block text-[10px] uppercase font-semibold tracking-[0.24em] text-neutral-400 mb-1">
                   {t.contact.form.service}
                 </label>
                 <select
                   name="service"
                   value={service}
                   onChange={(e) => setService(e.target.value)}
-                  className="w-full bg-black/70 border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-studio-red transition-colors"
+                  className="studio-input bg-transparent cursor-pointer"
                 >
-                  <option value="3D Animation">{t.contact.form.options.animation}</option>
-                  <option value="Motion Graphics">{t.contact.form.options.motion}</option>
-                  <option value="Branding Design">{t.contact.form.options.branding}</option>
-                  <option value="Khác">{t.contact.form.options.other}</option>
+                  <option value="3D Animation" className="bg-[#14110f] text-white">
+                    {t.contact.form.options.animation}
+                  </option>
+                  <option value="Motion Graphics" className="bg-[#14110f] text-white">
+                    {t.contact.form.options.motion}
+                  </option>
+                  <option value="Branding Design" className="bg-[#14110f] text-white">
+                    {t.contact.form.options.branding}
+                  </option>
+                  <option value="Khác" className="bg-[#14110f] text-white">
+                    {t.contact.form.options.other}
+                  </option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-white/60 text-[10px] uppercase font-bold tracking-widest mb-2">
+                <label className="block text-[10px] uppercase font-semibold tracking-[0.24em] text-neutral-400 mb-1">
                   {t.contact.form.message}
                 </label>
                 <textarea
@@ -261,22 +245,22 @@ export default function Contact() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   required
-                  rows={4}
+                  rows={3}
                   placeholder={t.contact.form.placeholderMessage}
-                  className="w-full bg-black/40 border border-white/15 rounded-xl px-4 py-3.5 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-studio-red transition-colors resize-none"
+                  className="studio-input resize-none"
                 />
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center gap-3">
+              <div className="pt-2 flex flex-col sm:flex-row items-center gap-4">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 w-full py-4 bg-studio-red disabled:opacity-50 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-studio-wine transition-all shadow-lg shadow-studio-red/30 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full sm:flex-1 py-4 bg-studio-red hover:bg-[#a61e1e] disabled:opacity-50 text-[#f9f5ee] text-xs font-semibold uppercase tracking-[0.22em] rounded-sm transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 size={16} className="animate-spin" />
-                      <span>Đang lưu vào database...</span>
+                      <Loader2 size={14} className="animate-spin" />
+                      <span>Đang gửi...</span>
                     </>
                   ) : (
                     t.contact.form.submit
@@ -287,16 +271,14 @@ export default function Contact() {
                   <button
                     type="button"
                     onClick={() => setShowExitConfirm(true)}
-                    className="w-full sm:w-auto px-6 py-4 bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white border border-white/15 text-xs font-bold uppercase tracking-widest rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shrink-0"
+                    className="w-full sm:w-auto px-5 py-4 text-xs uppercase tracking-[0.2em] text-neutral-400 hover:text-white border border-white/15 rounded-sm transition-colors cursor-pointer"
                   >
-                    <RotateCcw size={14} />
-                    <span>Hủy & Thoát</span>
+                    Xóa nháp
                   </button>
                 )}
               </div>
             </form>
 
-            {/* Confirmation Modal when exiting form */}
             <ConfirmModal
               isOpen={showExitConfirm}
               title="Bạn có muốn thoát không?"
@@ -307,7 +289,6 @@ export default function Contact() {
               onCancel={() => setShowExitConfirm(false)}
             />
           </motion.div>
-
         </div>
       </div>
     </section>

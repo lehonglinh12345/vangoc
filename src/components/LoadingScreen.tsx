@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Volume2, SkipForward } from 'lucide-react';
+import { Volume2 } from 'lucide-react';
 
 declare global {
   interface Window {
@@ -28,7 +28,7 @@ export default function LoadingScreen() {
       v.volume = 1.0;
       setIsMuted(false);
       if (v.paused) {
-        v.play().catch(() => { });
+        v.play().catch(() => {});
       }
     } catch {
       // Ignore
@@ -54,22 +54,15 @@ export default function LoadingScreen() {
       if (playPromise !== undefined) {
         playPromise
           .then(() => {
-            if (!cancelled) {
-              setIsMuted(vid.muted);
-            }
+            if (!cancelled) setIsMuted(vid.muted);
           })
           .catch((err: unknown) => {
             if (cancelled || !videoRef.current) return;
             const errorName = err instanceof Error ? err.name : '';
-
-            // Retry unmuted on StrictMode abort without muting
             if (errorName === 'AbortError') {
               retryTimer = setTimeout(tryPlayUnmuted, 50);
               return;
             }
-
-            // Browser strictly blocks unmuted autoplay before first user gesture:
-            // start video immediately so screen is never black/stuck, and unmute on first touch/click
             videoRef.current.muted = true;
             setIsMuted(true);
             videoRef.current.play().catch(() => {});
@@ -83,9 +76,7 @@ export default function LoadingScreen() {
     const handleFirstGesture = () => {
       const vid = videoRef.current;
       if (!vid) return;
-      if (vid.muted || vid.paused) {
-        unlockAudio();
-      }
+      if (vid.muted || vid.paused) unlockAudio();
     };
 
     gestureEvents.forEach((evt) => {
@@ -107,11 +98,10 @@ export default function LoadingScreen() {
         <motion.div
           id="loading-screen"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } }}
           onClick={unlockAudio}
-          className="fixed inset-0 z-[10001] bg-black overflow-hidden select-none"
+          className="fixed inset-0 z-[10001] bg-[#0b0908] overflow-hidden select-none"
         >
-          {/* Fullscreen video on both desktop and mobile (35% Y anchor keeps face & lanterns framed in 16:9) */}
           <video
             ref={videoRef}
             src="/videos/intro.mp4"
@@ -122,52 +112,38 @@ export default function LoadingScreen() {
             className="absolute inset-0 w-full h-full object-cover object-[50%_35%] pointer-events-none transform-gpu"
           />
 
-          {/* Subtle top & bottom gradient scrims for crisp UI contrast */}
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/65 via-black/25 to-transparent pointer-events-none z-10" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 via-black/25 to-transparent pointer-events-none z-10" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/60 to-transparent pointer-events-none z-10" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 to-transparent pointer-events-none z-10" />
 
-          {/* Clean top header bar */}
-          <div className="absolute inset-x-0 top-0 z-20 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:pt-6 flex items-center justify-between gap-3 pointer-events-none">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/images/logo_new.jpg"
-                alt="3COVANGOC Logo"
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-amber-400/50 shrink-0"
-              />
-              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-white/95 drop-shadow">
-                3COVANGOC
-              </span>
-            </div>
-
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-black/35 px-3 py-1 backdrop-blur-md">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200/95">
-                Xuân 2027
-              </span>
-            </div>
+          {/* Minimal Top Wordmark */}
+          <div className="absolute inset-x-0 top-0 z-20 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-9 sm:pt-7 flex items-center justify-between pointer-events-none">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.26em] text-[#f4efe6]/90">
+              3COVANGOC
+            </span>
+            <span className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#e8c675]/85">
+              Xuân 2027
+            </span>
           </div>
 
-          {/* Clean bottom action bar */}
-          <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-7 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              {isMuted ? (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    unlockAudio();
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full border border-amber-400/45 bg-black/45 hover:bg-black/65 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200 transition-colors cursor-pointer backdrop-blur-md"
-                >
-                  <Volume2 size={14} className="shrink-0" />
-                  <span>Bật âm thanh</span>
-                </button>
-              ) : (
-                <span className="hidden sm:inline text-[10px] uppercase tracking-[0.26em] text-white/60 drop-shadow">
-                  Chúc mừng năm mới · An khang thịnh vượng
-                </span>
-              )}
-            </div>
+          {/* Minimal Bottom Controls */}
+          <div className="absolute inset-x-0 bottom-0 z-20 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-9 sm:pb-7 flex items-center justify-between gap-4">
+            {isMuted ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  unlockAudio();
+                }}
+                className="inline-flex items-center gap-2 rounded-full border border-[#d99b26]/50 bg-black/45 hover:bg-black/70 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-[#f4d793] transition-colors cursor-pointer backdrop-blur-md"
+              >
+                <Volume2 size={13} />
+                <span>Bật âm thanh</span>
+              </button>
+            ) : (
+              <span className="hidden sm:inline text-[10px] uppercase tracking-[0.26em] text-[#f4efe6]/55">
+                Phim hoạt hình 3D · Việt Nam
+              </span>
+            )}
 
             <button
               type="button"
@@ -175,10 +151,9 @@ export default function LoadingScreen() {
                 e.stopPropagation();
                 finishIntro();
               }}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/40 hover:bg-black/65 hover:border-white/45 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/95 transition-colors cursor-pointer backdrop-blur-md"
+              className="ml-auto text-[11px] font-medium uppercase tracking-[0.22em] text-[#f4efe6]/90 hover:text-[#e8c675] border-b border-[#f4efe6]/40 hover:border-[#e8c675] pb-0.5 transition-colors cursor-pointer"
             >
-              <span>Bỏ qua</span>
-              <SkipForward size={13} />
+              Bỏ qua →
             </button>
           </div>
         </motion.div>

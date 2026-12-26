@@ -1,17 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import {
-  ArrowLeft,
-  Heart,
-  Eye,
-  Share2,
-  Calendar,
-  MapPin,
-  Clock,
-  Film,
-  Check
-} from 'lucide-react';
+import { Heart, Check } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -86,17 +76,16 @@ export default function ProjectDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white pt-5 sm:pt-6 pb-20 relative z-20">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-20">
+    <div className="min-h-screen bg-transparent text-white pt-6 sm:pt-8 pb-24 relative z-20">
+      <div className="container mx-auto px-5 sm:px-8 lg:px-12 max-w-7xl relative z-20">
 
         {/* Compact Back Navigation */}
-        <div className="mb-4 sm:mb-5">
+        <div className="mb-5 sm:mb-6">
           <Link
             to="/#projects"
-            className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-400 hover:text-studio-gold transition-colors py-2 px-3.5 rounded-full bg-white/5 border border-white/10"
+            className="link-sweep text-[11px] font-semibold uppercase tracking-[0.22em] text-neutral-400 hover:text-studio-gold transition-colors py-1"
           >
-            <ArrowLeft size={14} />
-            <span>Quay lại</span>
+            ← Quay lại dự án
           </Link>
         </div>
 
@@ -119,9 +108,9 @@ export default function ProjectDetail() {
                   className="absolute inset-0 w-full h-full object-cover opacity-20 filter blur-sm"
                 />
                 <div className="relative z-10">
-                  <div className="w-16 h-16 rounded-full bg-studio-red/20 border border-studio-red/50 flex items-center justify-center mx-auto mb-4 text-studio-gold">
-                    <Clock size={28} />
-                  </div>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.28em] text-studio-gold mb-3">
+                    Đang hậu kỳ
+                  </p>
                   <h3 className="text-xl md:text-2xl font-bold uppercase tracking-wide mb-2">
                     {activeEpisode.title}
                   </h3>
@@ -177,27 +166,27 @@ export default function ProjectDetail() {
               </h3>
 
               <div className="space-y-4 text-sm">
-                <div className="flex items-center justify-between pb-3 border-b border-white/5">
-                  <span className="text-neutral-500 flex items-center gap-2">
-                    <Calendar size={14} /> {t.projects?.modal?.year || 'Năm'}
+                <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                  <span className="text-neutral-500 text-xs uppercase tracking-[0.18em]">
+                    {t.projects?.modal?.year || 'Năm'}
                   </span>
-                  <span className="font-semibold text-white">{project.year}</span>
+                  <span className="font-semibold text-white tabular-nums">{project.year}</span>
                 </div>
 
-                <div className="flex items-center justify-between pb-3 border-b border-white/5">
-                  <span className="text-neutral-500 flex items-center gap-2">
-                    <MapPin size={14} /> {t.projects?.modal?.location || 'Vị trí'}
+                <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                  <span className="text-neutral-500 text-xs uppercase tracking-[0.18em]">
+                    {t.projects?.modal?.location || 'Vị trí'}
                   </span>
                   <span className="font-semibold text-white">
                     {t.projects?.modal?.vn || 'Việt Nam'}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between pb-3 border-b border-white/5">
-                  <span className="text-neutral-500 flex items-center gap-2">
-                    <Eye size={14} /> Lượt xem
+                <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                  <span className="text-neutral-500 text-xs uppercase tracking-[0.18em]">
+                    Lượt xem
                   </span>
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-white tabular-nums">
                     {((project.views || 1420) + (hasLiked ? 1 : 0)).toLocaleString('vi-VN')}
                   </span>
                 </div>
@@ -207,29 +196,26 @@ export default function ProjectDetail() {
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <button
                   onClick={handleLikeProject}
-                  className={`py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${hasLiked
-                    ? 'bg-studio-red text-white shadow-lg shadow-studio-red/30'
+                  className={`py-3 px-4 rounded-sm flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] transition-all cursor-pointer ${hasLiked
+                    ? 'bg-studio-red text-[#f9f5ee]'
                     : 'bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/10'
                     }`}
                 >
-                  <Heart size={16} className={hasLiked ? 'fill-white' : ''} />
-                  <span>{likesCount.toLocaleString('vi-VN')} Thích</span>
+                  <Heart size={14} className={hasLiked ? 'fill-current' : ''} />
+                  <span className="tabular-nums">{likesCount.toLocaleString('vi-VN')}</span>
                 </button>
 
                 <button
                   onClick={handleShare}
-                  className="py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/10 transition-all cursor-pointer"
+                  className="py-3 px-4 rounded-sm flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/10 transition-all cursor-pointer"
                 >
                   {copiedShare ? (
                     <>
-                      <Check size={16} className="text-emerald-400" />
+                      <Check size={14} className="text-emerald-400" />
                       <span className="text-emerald-400">Đã chép</span>
                     </>
                   ) : (
-                    <>
-                      <Share2 size={16} />
-                      <span>Chia sẻ</span>
-                    </>
+                    <span>Chia sẻ</span>
                   )}
                 </button>
               </div>
@@ -237,17 +223,16 @@ export default function ProjectDetail() {
               {/* CTA Contact link */}
               <Link
                 to="/#contact"
-                className="block w-full py-3.5 text-center bg-studio-red hover:bg-studio-wine text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-studio-red/20"
+                className="block w-full py-3.5 text-center bg-studio-red hover:bg-[#a61e1e] text-[#f9f5ee] text-xs font-semibold uppercase tracking-[0.2em] rounded-sm transition-colors"
               >
                 {t.projects?.modal?.cta || 'Liên hệ với 3COVANGOC STUDIO'}
               </Link>
             </div>
 
-            {/* YouTube-style Video Recommendations */}
+            {/* Related Films */}
             <div className="mt-8">
-              <h3 className="text-sm font-bold uppercase tracking-widest text-white mb-5 flex items-center gap-2">
-                <Film size={16} className="text-studio-red" />
-                Gợi ý phim
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.24em] text-studio-gold mb-5">
+                Phim khác của Studio
               </h3>
               <div className="flex flex-col gap-4">
                 {/* Các phim khác của Studio */}

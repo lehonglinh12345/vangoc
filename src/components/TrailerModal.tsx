@@ -16,13 +16,13 @@ export default function TrailerModal({ isOpen, onClose, trailerIndex }: TrailerM
       title: "NHÀ CÓ GIỖ",
       fullTitle: "NHÀ CÓ GIỖ (3D Short Film)",
       desc: "Một câu chuyện vừa hài hước, vừa cảm động về tình thân gia đình Việt.",
-      src: "https://www.youtube.com/embed/TM142-7LiiQ?autoplay=1&rel=0"
+      src: "https://www.youtube.com/embed/qqd58kOtakM?autoplay=1&rel=0&playsinline=1"
     },
     {
       title: "RỰC SÁNG ĐÊM THU",
       fullTitle: "RỰC SÁNG ĐÊM THU (3D Animation)",
       desc: "Một hành trình rực rỡ tìm lại những ký ức thân quen về gia đình và tuổi thơ.",
-      src: "https://www.youtube.com/embed/v7f4NHtvGR8?autoplay=1&rel=0"
+      src: "https://www.youtube.com/embed/v7f4NHtvGR8?autoplay=1&rel=0&playsinline=1"
     }
   ];
 

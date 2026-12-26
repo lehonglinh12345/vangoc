@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import { Play } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import Tilt3D from './Tilt3D';
 
 interface HeroProps {
   onOpenTrailerModal: (index: number) => void;
@@ -10,15 +11,22 @@ interface HeroProps {
 export default function Hero({ onOpenTrailerModal }: HeroProps) {
   const { t } = useLanguage();
   const heroRef = useRef<HTMLElement>(null);
-  const { scrollY } = useScroll();
-  const scrollIndicatorOpacity = useTransform(scrollY, [0, 250], [1, 0]);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.12]);
+  const copyY = useTransform(scrollYProgress, [0, 1], ['0%', '-10%']);
+  const stageY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
+  const scrollHintOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0]);
 
   const [bgIndex, setBgIndex] = useState(0);
   const [introDone, setIntroDone] = useState(() => Boolean(window.__introFinished));
-  const backgrounds = [
-    '/images/background.jpg',
-    '/images/input_file_2.png'
-  ];
+
+  const backgrounds = ['/images/background.jpg', '/images/input_file_2.png'];
 
   useEffect(() => {
     if (window.__introFinished) {
@@ -34,275 +42,249 @@ export default function Hero({ onOpenTrailerModal }: HeroProps) {
     if (!introDone) return;
     const interval = setInterval(() => {
       setBgIndex((prev) => (prev === 0 ? 1 : 0));
-    }, 6000);
+    }, 8000);
     return () => clearInterval(interval);
   }, [introDone]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <section
       id="home"
       ref={heroRef}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 sm:pt-28 pb-16 sm:pb-20"
+      className="relative min-h-[100svh] flex items-center overflow-hidden pt-20 pb-16 sm:pt-24 sm:pb-20"
     >
-      {/* Background with Ambient Gradients */}
-      <div className="absolute inset-0 z-0 bg-[#0A0A0A]">
-        <div className="absolute inset-0 z-0 will-change-transform bg-[#0A0A0A]">
-          <AnimatePresence mode="popLayout">
-            <motion.img
-              key={bgIndex}
-              src={backgrounds[bgIndex]}
-              initial={{ opacity: 0, scale: 1.05 }}
-              animate={{ opacity: 0.6, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.05 }}
-              transition={{ duration: 6, ease: "easeInOut" }}
-              alt="Hero Background"
-              className="absolute inset-0 w-full h-full object-cover md:object-[center_20%] filter brightness-90"
-            />
-          </AnimatePresence>
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/25 to-[#0A0A0A]/40 opacity-85 z-10" />
-
-        {/* Subtle warm golden ambient bokeh particles */}
-        <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
-          {[...Array(5)].map((_, i) => (
-            <motion.div
-              key={`spring-bokeh-${i}`}
-              className="absolute -bottom-10 rounded-full"
-              style={{
-                left: `${(i * 19 + 10) % 90}vw`,
-                width: `${4 + (i % 3) * 2}px`,
-                height: `${4 + (i % 3) * 2}px`,
-                background: i % 2 === 0 ? 'rgba(251, 191, 36, 0.55)' : 'rgba(244, 166, 180, 0.45)',
-                boxShadow: i % 2 === 0 ? '0 0 12px rgba(251, 191, 36, 0.6)' : '0 0 10px rgba(244, 166, 180, 0.5)',
-              }}
-              animate={{
-                y: ['0vh', '-115vh'],
-                opacity: [0, 0.75, 0.5, 0],
-              }}
-              transition={{
-                duration: 18 + i * 4,
-                repeat: Infinity,
-                ease: 'linear',
-                delay: -(i * 4),
-              }}
-            />
-          ))}
-        </div>
-
-        {/* Radial Lighting Orbs - Refined Crimson & Warm Gold */}
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[radial-gradient(circle,rgba(185,28,28,0.16)_0%,rgba(0,0,0,0)_70%)] rounded-full z-1 transform-gpu pointer-events-none hidden md:block" />
-        <div className="absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-[radial-gradient(circle,rgba(245,158,11,0.12)_0%,rgba(0,0,0,0)_70%)] rounded-full z-1 transform-gpu pointer-events-none hidden md:block" />
-      </div>
-
-      {/* Minimal Floating Geometric Accents */}
+      {/* Parallax Film Backdrop */}
       <motion.div
-        className="absolute top-1/3 left-10 w-24 h-24 border border-amber-400/15 rotate-45 rounded-lg md:backdrop-blur-[2px] z-10 pointer-events-none hidden lg:block"
-        animate={{ rotate: 405, y: [0, -18, 0] }}
-        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
-      />
-      <motion.div
-        className="absolute bottom-1/4 right-10 w-32 h-32 border border-red-500/15 -rotate-12 rounded-full md:backdrop-blur-[2px] z-10 pointer-events-none hidden lg:block"
-        animate={{ scale: [1, 1.05, 1], y: [0, 16, 0] }}
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-      />
+        style={{ y: bgY, scale: bgScale }}
+        className="absolute inset-0 z-0 will-change-transform bg-[#0b0908]"
+      >
+        <AnimatePresence mode="popLayout">
+          <motion.img
+            key={bgIndex}
+            src={backgrounds[bgIndex]}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.42 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.8, ease: 'easeInOut' }}
+            alt="3COVANGOC Studio Scene"
+            className="absolute inset-0 w-full h-full object-cover md:object-[center_22%] saturate-[0.88] contrast-[1.06]"
+          />
+        </AnimatePresence>
+        {/* Warm cinematic vignette */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0908] via-[#0b0908]/45 to-[#0b0908]/70" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0908]/90 via-[#0b0908]/40 to-transparent" />
+      </motion.div>
 
-      <div className="container mx-auto px-5 sm:px-6 relative z-20">
-        <div className="grid grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
-
-          {/* Left Column: Typography and CTAs */}
+      <div className="container mx-auto px-5 sm:px-8 lg:px-12 relative z-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 xl:gap-16 items-center">
+          {/* Left Column: Clean Kinetic Typography */}
           <motion.div
+            style={{ y: copyY }}
             initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
+            animate="visible"
             variants={{
               hidden: { opacity: 0 },
               visible: {
                 opacity: 1,
-                transition: { staggerChildren: 0.12, delayChildren: 0.2 },
+                transition: { staggerChildren: 0.1, delayChildren: 0.15 },
               },
             }}
-            className="col-span-12 xl:col-span-7 text-left will-change-opacity"
+            className="lg:col-span-7 text-left"
           >
-            {/* Editorial Seasonal Pill */}
             <motion.div
               variants={{
-                hidden: { opacity: 0, y: -10 },
-                visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+                hidden: { opacity: 0, x: -16 },
+                visible: { opacity: 1, x: 0, transition: { duration: 0.7 } },
               }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-5 rounded-full bg-black/40 border border-amber-400/25 text-amber-200/90 text-[10px] sm:text-[11px] font-semibold tracking-[0.26em] uppercase backdrop-blur-md select-none"
+              className="editorial-tag mb-4 sm:mb-5 keep-light"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-              <span>Xuân Đinh Mùi · 2027</span>
+              <span />
+              {t.hero.tag} · Xuân 2027
             </motion.div>
 
-            {/* Tag */}
-            <motion.h2
-              variants={{
-                hidden: { opacity: 0, x: -20 },
-                visible: { opacity: 1, x: 0, transition: { duration: 0.8 } },
-              }}
-              className="editorial-tag mb-4 sm:mb-6"
-            >
-              <span /> {t.hero.tag}
-            </motion.h2>
-
-            {/* Main Headline */}
             <motion.h1
               variants={{
-                hidden: { opacity: 0, y: 30 },
+                hidden: { opacity: 0, y: 28 },
                 visible: {
                   opacity: 1,
                   y: 0,
-                  transition: { duration: 1.2, ease: [0.76, 0, 0.24, 1] },
+                  transition: { duration: 1, ease: [0.22, 1, 0.36, 1] },
                 },
               }}
-              className="text-4xl sm:text-6xl md:text-7xl xl:text-8xl font-black text-white mb-6 sm:mb-8 leading-[0.94] tracking-tighter will-change-transform"
+              className="text-[2.4rem] sm:text-5xl md:text-6xl xl:text-[4.5rem] font-black text-[#f4efe6] leading-[0.96] tracking-[-0.04em] mb-5 sm:mb-6"
             >
-              {t.hero.title1} <br />
-              <span className="inline-block pr-2 py-0.5 text-transparent bg-clip-text bg-gradient-to-r from-studio-red via-amber-400 to-rose-400 italic font-serif">
+              <span className="block">{t.hero.title1}</span>
+              <span className="block font-serif italic font-semibold text-[#e6b355] tracking-[-0.02em] py-0.5">
                 {t.hero.title2}
               </span>
-              <br />
-              {t.hero.title3}
+              <span className="block">{t.hero.title3}</span>
             </motion.h1>
 
-            {/* Description */}
             <motion.p
               variants={{
-                hidden: { opacity: 0, y: 20 },
+                hidden: { opacity: 0, y: 18 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.8 } },
               }}
-              className="max-w-md text-white/65 text-sm md:text-base mb-8 sm:mb-10 font-light leading-relaxed border-l border-amber-400/50 pl-4"
+              className="max-w-md text-[#e6ddd0]/72 text-sm sm:text-[15px] leading-relaxed mb-6 sm:mb-8 pl-4 border-l border-[#d99b26]/60"
             >
               {t.hero.desc}
             </motion.p>
 
-            {/* CTA Buttons */}
             <motion.div
               variants={{
-                hidden: { opacity: 0, scale: 0.95 },
-                visible: { opacity: 1, scale: 1, transition: { duration: 0.5 } },
+                hidden: { opacity: 0, y: 14 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
               }}
-              className="flex flex-wrap items-center gap-3 sm:gap-5"
+              className="flex flex-wrap items-center gap-4 sm:gap-6"
             >
-              <div className="group relative">
-                <div className="absolute -inset-1.5 bg-studio-red opacity-20 blur group-hover:opacity-45 transition duration-500 rounded-md" />
-                <motion.button
-                  onClick={() => scrollToSection('projects')}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="relative px-6 sm:px-9 py-3.5 sm:py-4 bg-studio-red text-white font-bold uppercase tracking-[0.18em] text-[11px] sm:text-xs transition-all cursor-pointer shadow-lg shadow-studio-red/25 rounded-sm"
-                >
-                  {t.hero.viewProjects}
-                </motion.button>
-              </div>
-
               <motion.button
-                onClick={() => scrollToSection('contact')}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="px-6 sm:px-9 py-3.5 sm:py-4 border border-white/20 text-white font-bold uppercase tracking-[0.18em] text-[11px] sm:text-xs hover:bg-white/10 transition-all text-center cursor-pointer rounded-sm"
+                type="button"
+                onClick={() => scrollToSection('projects')}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                className="px-7 sm:px-9 py-3.5 sm:py-4 bg-studio-red hover:bg-[#a61e1e] text-[#f9f5ee] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] rounded-sm transition-colors cursor-pointer shadow-[0_14px_30px_-10px_rgba(201,42,42,0.55)]"
               >
-                {t.hero.sendEmail}
+                {t.hero.viewProjects}
               </motion.button>
+
+              <button
+                type="button"
+                onClick={() => scrollToSection('contact')}
+                className="link-sweep text-[#f4efe6]/85 hover:text-[#e6b355] text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] py-2 cursor-pointer"
+              >
+                {t.hero.sendEmail} →
+              </button>
+            </motion.div>
+
+            {/* Minimal Film Index Switcher */}
+            <motion.div
+              variants={{
+                hidden: { opacity: 0 },
+                visible: { opacity: 1, transition: { delay: 0.5, duration: 0.7 } },
+              }}
+              className="mt-7 sm:mt-8 flex items-center gap-6 text-[10px] uppercase tracking-[0.24em]"
+            >
+              {[
+                { idx: 0, label: '01 · Nhà Có Giỗ' },
+                { idx: 1, label: '02 · Rực Sáng Đêm Thu' },
+              ].map((film) => (
+                <button
+                  key={film.idx}
+                  type="button"
+                  onClick={() => setBgIndex(film.idx)}
+                  className={`pb-1.5 border-b transition-colors cursor-pointer ${
+                    bgIndex === film.idx
+                      ? 'text-[#e6b355] border-[#e6b355]'
+                      : 'text-[#f4efe6]/45 border-transparent hover:text-[#f4efe6]/80'
+                  }`}
+                >
+                  {film.label}
+                </button>
+              ))}
             </motion.div>
           </motion.div>
 
-          {/* Right Column: Video Trailer Display Card */}
+          {/* Right Column: Interactive 3D Trailer Card */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2, delay: 0.4, ease: [0.76, 0, 0.24, 1] }}
-            viewport={{ once: true }}
-            className="col-span-12 xl:col-span-5 relative mt-4 xl:mt-0 w-full max-w-full sm:max-w-lg xl:max-w-[490px] 2xl:max-w-[540px] mx-auto xl:ml-auto xl:mr-0 will-change-transform"
+            style={{ y: stageY }}
+            initial={{ opacity: 0, y: 36 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.05, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 relative perspective-stage"
           >
-            <div className="relative group cursor-pointer" onClick={() => onOpenTrailerModal(bgIndex)}>
-              {/* Radial glow */}
-              <div className="absolute -inset-4 bg-[radial-gradient(circle,rgba(220,38,38,0.25)_0%,rgba(0,0,0,0)_70%)] opacity-100 xl:opacity-40 xl:group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+            <div className="relative mx-auto max-w-lg lg:max-w-none">
+              <Tilt3D
+                maxTilt={9}
+                glareOpacity={0.18}
+                onClick={() => onOpenTrailerModal(bgIndex)}
+                className="group cursor-pointer rounded-2xl overflow-hidden border border-[#f4efe6]/15 bg-[#120f0d] shadow-[0_38px_80px_-22px_rgba(0,0,0,0.9)]"
+              >
+                <div className="relative aspect-video w-full overflow-hidden bg-black">
+                  {/* Instant poster backdrop while YouTube iframe initializes */}
+                  <img
+                    src={
+                      bgIndex === 0
+                        ? '/images/input_file_1.png'
+                        : 'https://img.youtube.com/vi/ENcG_Q9zgH0/maxresdefault.jpg'
+                    }
+                    alt={bgIndex === 0 ? 'Trailer Nhà Có Giỗ' : 'Trailer Rực Sáng Đêm Thu'}
+                    className="absolute inset-0 w-full h-full object-cover opacity-80"
+                  />
 
-              {/* Video Container Frame */}
-              <div className="relative aspect-video w-full rounded-xl md:rounded-2xl overflow-hidden border border-white/15 bg-black shadow-2xl">
-                {introDone && (
-                  <>
-                    {/* Embed YouTube trailer for Nhà Có Giỗ */}
-                    <iframe
-                      src="https://www.youtube.com/embed/TM142-7LiiQ?autoplay=1&mute=1&controls=0&loop=1&playlist=TM142-7LiiQ&playsinline=1"
-                      loading="lazy"
-                      className={`absolute inset-0 w-full h-full border-none overflow-hidden transition-opacity duration-700 pointer-events-none ${bgIndex === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}
-                      allow="autoplay; encrypted-media"
-                      title="Trailer Nhà Có Giỗ"
-                    />
+                  {/* Auto-playing muted YouTube trailer preview */}
+                  {introDone && (
+                    <>
+                      <iframe
+                        src="https://www.youtube.com/embed/qqd58kOtakM?autoplay=1&mute=1&controls=0&loop=1&playlist=qqd58kOtakM&playsinline=1&rel=0"
+                        loading="lazy"
+                        className={`absolute inset-0 w-full h-full border-0 transition-opacity duration-700 pointer-events-none ${
+                          bgIndex === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                        }`}
+                        allow="autoplay; encrypted-media"
+                        title="Trailer Nhà Có Giỗ"
+                      />
+                      <iframe
+                        src="https://www.youtube.com/embed/v7f4NHtvGR8?autoplay=1&mute=1&controls=0&loop=1&playlist=v7f4NHtvGR8&playsinline=1&rel=0"
+                        loading="lazy"
+                        className={`absolute inset-0 w-full h-full border-0 transition-opacity duration-700 pointer-events-none ${
+                          bgIndex === 1 ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                        }`}
+                        allow="autoplay; encrypted-media"
+                        title="Trailer Rực Sáng Đêm Thu"
+                      />
+                    </>
+                  )}
 
-                    {/* Embed YouTube trailer for Rực Sáng Đêm Thu */}
-                    <iframe
-                      src="https://www.youtube.com/embed/v7f4NHtvGR8?autoplay=1&mute=1&controls=0&loop=1&playlist=v7f4NHtvGR8&playsinline=1"
-                      loading="lazy"
-                      className={`absolute inset-0 w-full h-full border-none overflow-hidden transition-opacity duration-700 pointer-events-none ${bgIndex === 1 ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}
-                      allow="autoplay; encrypted-media"
-                      title="Trailer Rực Sáng Đêm Thu"
-                    />
-                  </>
-                )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent z-20 pointer-events-none" />
 
-                {/* Vignette Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
-
-                {/* Scanline CRT overlay effect */}
-                <div className="absolute inset-0 pointer-events-none opacity-[0.06] bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.3)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_4px,3px_100%] z-10" />
-
-                {/* Play button overlay */}
-                <div className="absolute inset-0 flex items-center justify-center z-20">
-                  <div className="w-12 h-12 rounded-full bg-studio-red/90 group-hover:bg-studio-red text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-all duration-300">
-                    <Play size={18} className="ml-0.5 fill-white" />
-                  </div>
-                </div>
-
-                {/* Video Info Overlay */}
-                <div className="absolute bottom-3 md:bottom-4 left-3 md:left-4 right-3 md:right-4 pointer-events-none z-20 flex justify-between items-end">
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <div className="w-2 h-2 rounded-full bg-studio-red animate-ping" />
-                      <span className="text-[9px] text-white/60 uppercase font-bold tracking-widest">
-                        {t.hero.deepProject}
-                      </span>
+                  {/* Play Control */}
+                  <div className="absolute inset-0 flex items-center justify-center z-20">
+                    <div className="w-14 h-14 rounded-full bg-studio-red/90 group-hover:bg-studio-red text-[#f9f5ee] flex items-center justify-center shadow-[0_12px_32px_rgba(201,42,42,0.5)] transition-transform duration-300 group-hover:scale-110">
+                      <Play size={18} className="ml-0.5 fill-current" />
                     </div>
-                    <h3 className="text-sm md:text-base font-bold text-white uppercase tracking-tight drop-shadow-md transition-all duration-500">
-                      {bgIndex === 0 ? "TRAILER NHÀ CÓ GIỖ" : "TRAILER RỰC SÁNG ĐÊM THU"}
-                    </h3>
                   </div>
 
-                  <span className="text-[9px] uppercase font-bold tracking-wider text-studio-gold bg-black/70 px-2 py-0.5 rounded border border-studio-gold/30">
-                    {t.hero.trailer}
-                  </span>
+                  {/* Minimal Caption */}
+                  <div className="absolute bottom-4 left-4 right-4 z-20 flex items-end justify-between pointer-events-none">
+                    <div>
+                      <p className="text-[9px] uppercase tracking-[0.28em] text-[#e6b355]/90 mb-1">
+                        {t.hero.trailer}
+                      </p>
+                      <h3 className="text-sm sm:text-base font-bold uppercase tracking-tight text-[#f4efe6]">
+                        {bgIndex === 0 ? 'Nhà Có Giỗ' : 'Rực Sáng Đêm Thu'}
+                      </h3>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#f4efe6]/70">
+                      {bgIndex === 0 ? '01' : '02'}
+                    </span>
+                  </div>
                 </div>
-              </div>
-
-              {/* High-tech Corner Accents */}
-              <div className="absolute -top-1.5 -right-1.5 md:-top-2 md:-right-2 w-6 h-6 md:w-8 md:h-8 border-t-2 border-r-2 border-studio-red opacity-80 group-hover:opacity-100 transition-all duration-500" />
-              <div className="absolute -bottom-1.5 -left-1.5 md:-bottom-2 md:-left-2 w-6 h-6 md:w-8 md:h-8 border-b-2 border-l-2 border-studio-red opacity-80 group-hover:opacity-100 transition-all duration-500" />
+              </Tilt3D>
             </div>
           </motion.div>
         </div>
       </div>
 
-      {/* Downward Scroll Indicator */}
-      <motion.div
-        style={{ opacity: scrollIndicatorOpacity }}
+      {/* Minimal Scroll Hairline */}
+      <motion.button
+        type="button"
+        style={{ opacity: scrollHintOpacity }}
         onClick={() => scrollToSection('about')}
-        className="hidden sm:flex absolute bottom-6 left-1/2 -translate-x-1/2 flex-col items-center gap-2 will-change-opacity cursor-pointer z-20 group"
+        className="hidden sm:flex absolute bottom-7 left-1/2 -translate-x-1/2 flex-col items-center gap-2 z-20 cursor-pointer group"
       >
-        <span className="text-[9px] uppercase tracking-[0.3em] text-white/40 group-hover:text-studio-gold transition-colors">
+        <span className="text-[9px] uppercase tracking-[0.3em] text-[#f4efe6]/50 group-hover:text-[#e6b355] transition-colors">
           {t.hero.scroll}
         </span>
-        <div className="h-10 w-px bg-gradient-to-b from-studio-gold to-transparent" />
-      </motion.div>
+        <motion.div
+          animate={{ scaleY: [0.6, 1, 0.6] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          className="h-9 w-px origin-top bg-gradient-to-b from-[#d99b26] to-transparent"
+        />
+      </motion.button>
     </section>
   );
 }

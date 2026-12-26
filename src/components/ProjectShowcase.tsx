@@ -1,113 +1,125 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Layers } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { PROJECTS } from '../data/projects';
+import Tilt3D from './Tilt3D';
 
 export default function ProjectShowcase() {
   const { t } = useLanguage();
 
-  return (
-    <section id="projects" className="min-h-screen py-20 md:py-28 bg-[#0A0A0A] overflow-hidden relative">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="mb-14 md:mb-20">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="flex items-center gap-4 mb-4"
-          >
-            <div className="h-[1px] w-12 bg-studio-red" />
-            <span className="text-studio-red text-[11px] font-bold tracking-[0.4em] uppercase">
-              {t.projects?.title || 'Tác phẩm'}
-            </span>
-          </motion.div>
+  const scrollToContact = () => {
+    const el = document.getElementById('contact');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
-          <h2 className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter uppercase leading-[0.9] text-white">
-            {t.projects?.title || 'DANH MỤC'}
-            <br />
-            <span className="text-studio-gold">{t.projects?.span || 'SÁNG TẠO'}</span>
-          </h2>
+  return (
+    <section
+      id="projects"
+      className="py-24 sm:py-32 relative overflow-hidden border-t border-white/5"
+    >
+      <div className="container mx-auto px-5 sm:px-8 lg:px-12">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 sm:mb-20">
+          <div>
+            <div className="editorial-tag mb-5">
+              <span /> Tác phẩm nổi bật
+            </div>
+            <h2 className="text-5xl sm:text-6xl lg:text-8xl font-black tracking-[-0.04em] uppercase leading-[0.88] text-white">
+              {t.projects?.title || 'DANH MỤC'}
+              <br />
+              <span className="font-serif italic font-semibold text-studio-gold tracking-[-0.02em]">
+                {t.projects?.span || 'SÁNG TẠO'}
+              </span>
+            </h2>
+          </div>
+          <p className="text-neutral-400 text-sm max-w-xs leading-relaxed">
+            Những bộ phim hoạt hình 3D kể chuyện bằng cảm xúc, văn hóa và chất liệu thủ công Việt Nam.
+          </p>
         </div>
 
-        {/* Project Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
+        {/* Staggered 2-Column 3D Cinema Posters */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14 items-start">
           {PROJECTS.map((item, idx) => (
             <motion.div
               key={item.id}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.1, delay: idx * 0.1, ease: [0.76, 0, 0.24, 1] }}
-              viewport={{ once: true }}
-              className="group relative cursor-pointer active:scale-[0.98] transition-transform duration-200"
+              transition={{ duration: 0.9, delay: idx * 0.12, ease: [0.22, 1, 0.36, 1] }}
+              viewport={{ once: true, margin: '-60px' }}
+              className={idx === 1 ? 'md:mt-16' : ''}
             >
-              <Link
-                to={`/project/${item.id}`}
-                className="block relative aspect-[4/5] rounded-2xl md:rounded-3xl overflow-hidden border border-white/10 bg-white/5 shadow-2xl"
-              >
-                <img
-                  src={item.mainImage}
-                  className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 will-change-transform"
-                  alt={item.title}
-                  loading="lazy"
-                  decoding="async"
-                />
-                
-                {/* Dark Vignette Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-70 group-hover:opacity-85 transition-opacity duration-500" />
+              <Link to={`/project/${item.id}`} className="block group">
+                <Tilt3D
+                  maxTilt={8}
+                  glareOpacity={0.2}
+                  className="rounded-2xl overflow-hidden border border-white/15 bg-[#14110f] shadow-[0_36px_80px_-24px_rgba(0,0,0,0.88)]"
+                >
+                  <div className="relative aspect-[4/5] overflow-hidden">
+                    <img
+                      src={item.mainImage}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.06]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-500" />
 
-                {/* Content Details */}
-                <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-8">
-                  <span className="text-studio-gold text-[10px] font-bold tracking-[0.3em] uppercase mb-2">
-                    {item.category}
-                  </span>
-                  <h3 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tighter leading-tight group-hover:text-studio-red transition-colors">
-                    {item.title}
-                  </h3>
+                    {/* Top Index */}
+                    <div className="absolute top-5 left-5 right-5 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.26em] text-[#f4efe6]/80">
+                      <span>0{idx + 1}</span>
+                      <span>{item.year}</span>
+                    </div>
 
-                  {/* "Xem chi tiết" hover reveal */}
-                  <div className="mt-6 flex items-center gap-2 overflow-hidden">
-                    <span className="text-white text-[10px] font-bold tracking-[0.2em] uppercase opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500">
-                      Xem chi tiết
-                    </span>
-                    <div className="h-[1px] flex-1 bg-white/20 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-700 delay-100" />
+                    {/* Poster Title */}
+                    <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#e6b355] mb-2">
+                        {item.category}
+                      </p>
+                      <h3 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-[#f4efe6] group-hover:text-[#e6b355] transition-colors">
+                        {item.title}
+                      </h3>
+
+                      <div className="mt-5 pt-4 border-t border-white/15 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[#f4efe6]/80">
+                        <span>
+                          {item.views ? `${Number(item.views).toLocaleString('vi-VN')} lượt xem` : ''}
+                        </span>
+                        <span className="transition-transform duration-300 group-hover:translate-x-1.5 text-[#e6b355]">
+                          Xem phim →
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                </Tilt3D>
               </Link>
             </motion.div>
           ))}
-
-          {/* Teaser Archive Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.1, delay: 0.2, ease: [0.76, 0, 0.24, 1] }}
-            viewport={{ once: true }}
-            className="group relative cursor-pointer active:scale-[0.98] transition-transform duration-200"
-          >
-            <div 
-              className="relative aspect-[4/5] rounded-2xl md:rounded-3xl overflow-hidden border border-dashed border-white/20 bg-white/[0.02] flex flex-col items-center justify-center p-8 text-center group-hover:border-studio-red/50 transition-all duration-500 h-full"
-              onClick={() => alert("Danh sách toàn bộ dự án của nhóm đang được cập nhật. Bạn quay lại sau nhé!")}
-            >
-              <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-6 group-hover:bg-studio-red group-hover:text-white transition-all duration-500 text-neutral-400">
-                <Layers size={24} />
-              </div>
-              <h4 className="text-xl font-bold text-white uppercase tracking-tight mb-2">
-                Dự án của nhóm
-              </h4>
-              <p className="text-neutral-500 text-xs uppercase tracking-widest leading-relaxed max-w-xs">
-                Khám phá các dự án CGI & Animation đỉnh cao khác của chúng tôi
-              </p>
-              <div className="mt-8 text-studio-gold text-[10px] font-bold tracking-[0.3em] uppercase border border-studio-gold/20 px-6 py-3 rounded-full group-hover:bg-studio-gold group-hover:text-black transition-all">
-                Xem Portfolio
-              </div>
-            </div>
-          </motion.div>
         </div>
 
+        {/* Upcoming Slate Bar (replaces dashed box + alert popup) */}
+        <motion.button
+          type="button"
+          onClick={scrollToContact}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7 }}
+          className="mt-16 sm:mt-24 w-full text-left py-8 px-6 sm:px-10 rounded-2xl studio-card flex flex-col sm:flex-row sm:items-center justify-between gap-6 group cursor-pointer"
+        >
+          <div>
+            <p className="text-[10px] font-mono uppercase tracking-[0.28em] text-studio-gold mb-2">
+              03 — Đang sản xuất · 2027
+            </p>
+            <h4 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              Dự án phim ngắn tiếp theo đang thành hình
+            </h4>
+            <p className="text-neutral-400 text-sm mt-1.5">
+              Muốn đồng hành hoặc đặt sản xuất phim hoạt hình 3D cùng 3COVANGOC?
+            </p>
+          </div>
+          <span className="link-sweep text-xs font-semibold uppercase tracking-[0.22em] text-studio-gold shrink-0">
+            Liên hệ hợp tác →
+          </span>
+        </motion.button>
       </div>
     </section>
   );

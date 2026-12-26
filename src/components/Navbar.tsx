@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, User as UserIcon, LogOut, Sun, Moon, ChevronDown, Globe } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -18,37 +18,28 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
-  const [langOpen, setLangOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const isHomePage = location.pathname === '/';
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 40);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Intersection observer to track active section on Home page
   useEffect(() => {
     if (!isHomePage) return;
     const sections = ['home', 'about', 'services', 'projects', 'team', 'contact'];
 
-    const observerCallback: IntersectionObserverCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(observerCallback, {
-      root: null,
-      rootMargin: '-20% 0px -60% 0px',
-      threshold: 0
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { root: null, rootMargin: '-25% 0px -55% 0px', threshold: 0 }
+    );
 
     sections.forEach((id) => {
       const el = document.getElementById(id);
@@ -68,9 +59,9 @@ export default function Navbar() {
   ];
 
   const languages: { code: Language; label: string }[] = [
-    { code: 'vi', label: 'VN' },
+    { code: 'vi', label: 'VI' },
     { code: 'en', label: 'EN' },
-    { code: 'ja', label: 'JP' },
+    { code: 'ja', label: 'JA' },
   ];
 
   const handleNavClick = (id: string) => {
@@ -80,282 +71,258 @@ export default function Navbar() {
       return;
     }
     const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <>
       <motion.nav
         id="main-navbar"
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 px-4 sm:px-6 lg:px-12 flex justify-between items-center will-change-transform ${isScrolled || mobileMenuOpen
-          ? 'bg-[#0A0A0A]/90 md:bg-[#0A0A0A]/85 backdrop-blur-md py-3.5 sm:py-4 border-b border-white/5 shadow-2xl'
-          : 'bg-transparent py-4 sm:py-5 shadow-none'
-          }`}
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 px-5 sm:px-8 lg:px-12 flex justify-between items-center ${
+          isScrolled || mobileMenuOpen
+            ? 'is-scrolled bg-[#0b0908]/88 backdrop-blur-md py-3.5 border-b border-[#f4efe6]/10'
+            : 'bg-transparent py-5 border-b border-transparent'
+        }`}
       >
-        {/* Brand Logo */}
-        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-          <Link
-            to="/"
-            onClick={() => {
-              if (isHomePage) window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="relative w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 shrink-0 group cursor-pointer"
-          >
-            <div className="absolute inset-0 rounded-full bg-studio-red/15 blur-xl group-hover:bg-studio-red/30 transition-all duration-700" />
-            <div className="absolute inset-0 rounded-full border border-white/10 border-t-amber-400/70 animate-spin [animation-duration:10s]" />
-            <div className="relative w-full h-full rounded-full bg-black/50 backdrop-blur-md border border-amber-400/20 flex items-center justify-center overflow-hidden shadow-[0_0_24px_rgba(220,38,38,0.12)] group-hover:scale-105 transition-all duration-500">
-              <img
-                src="/images/logo_new.jpg"
-                alt="3covangoc Studio Logo"
-                className="w-full h-full object-cover rounded-full transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
-          </Link>
-          <Link to="/" className="block min-w-0">
-            <div className="w-32 sm:w-52 md:w-60 overflow-hidden relative group [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-              <style>{`
-                @keyframes marquee-infinite {
-                  0%   { transform: translateX(0); }
-                  100% { transform: translateX(-50%); }
-                }
-                .marquee-track {
-                  animation: marquee-infinite 14s linear infinite;
-                  will-change: transform;
-                }
-              `}</style>
-              <div className="marquee-track flex whitespace-nowrap items-center">
-                {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="pr-6 flex items-center shrink-0">
-                    <span className="text-sm sm:text-base md:text-lg font-extrabold tracking-[0.18em] uppercase text-white group-hover:text-amber-200 transition-colors flex items-center gap-3">
-                      <span>3COVANGOC STUDIO</span>
-                      <span className="w-1.5 h-1.5 rotate-45 bg-amber-400/80 inline-block shrink-0" />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Link>
-        </div>
+        {/* Clean Brand Mark (no spinning rings, no marquee) */}
+        <Link
+          to="/"
+          onClick={() => {
+            if (isHomePage) window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="flex items-center gap-3 group shrink-0"
+        >
+          <div className="w-9 h-9 rounded-full overflow-hidden border border-[#f4efe6]/15 bg-[#14110f] transition-transform duration-500 group-hover:scale-105">
+            <img
+              src="/images/logo_new.jpg"
+              alt="3COVANGOC Studio"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="flex flex-col leading-none">
+            <span className="text-[13px] sm:text-[14px] font-bold tracking-[0.2em] uppercase text-white group-hover:text-studio-gold transition-colors">
+              3COVANGOC
+            </span>
+            <span className="text-[9px] tracking-[0.32em] uppercase text-white/45 mt-1 hidden sm:block">
+              3D Studio
+            </span>
+          </div>
+        </Link>
 
-        {/* Desktop Navigation Links */}
-        <div className="hidden md:flex items-center gap-8 lg:gap-10">
-          {isHomePage &&
+        {/* Desktop Links */}
+        <div className="hidden lg:flex items-center gap-8 xl:gap-10">
+          {isHomePage ? (
             navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => handleNavClick(item.id)}
-                  className={`text-[11px] font-semibold uppercase tracking-[0.3em] transition-all relative py-1 cursor-pointer ${isActive ? 'text-studio-red' : 'text-white/70 hover:text-white'
-                    }`}
+                  className={`relative py-1 text-[11px] font-medium uppercase tracking-[0.22em] transition-colors cursor-pointer ${
+                    isActive ? 'text-studio-gold' : 'text-white/65 hover:text-white'
+                  }`}
                 >
                   {item.name}
                   {isActive && (
                     <motion.span
-                      layoutId="activeNav"
-                      className="absolute -bottom-1 left-0 w-full h-[1.5px] bg-studio-red"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      layoutId="activeNavDot"
+                      className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-studio-gold"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     />
                   )}
                 </button>
               );
-            })}
-          {!isHomePage && (
+            })
+          ) : (
             <Link
               to="/"
-              className="text-[11px] font-semibold uppercase tracking-[0.3em] text-white/70 hover:text-white transition-colors"
+              className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/70 hover:text-studio-gold transition-colors"
             >
-              {t.nav.home}
+              ← {t.nav.home}
             </Link>
           )}
         </div>
 
-        {/* Right Action Area: Language Switcher + User Profile/Auth + Mobile Trigger */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          {/* Language Switcher Dropdown */}
-          <div className="relative">
-            <button
-              onClick={() => setLangOpen(prev => !prev)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-all cursor-pointer"
-            >
-              <Globe size={12} className="text-white/60" />
-              <span className="text-[10px] font-bold tracking-wider text-white/80">
-                {languages.find(l => l.code === language)?.label}
-              </span>
-              <ChevronDown size={11} className={`text-white/50 transition-transform duration-200 ${langOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            {langOpen && (
-              <div className="absolute right-0 top-full mt-2 bg-[#1a1a1a] border border-white/10 rounded-xl overflow-hidden shadow-2xl z-50">
-                {languages.map((l) => (
-                  <button
-                    key={l.code}
-                    onClick={() => { setLanguage(l.code); setLangOpen(false); }}
-                    className={`w-full px-4 py-2 text-[10px] font-bold tracking-wider text-left transition-all cursor-pointer ${language === l.code
-                      ? 'bg-studio-red text-white'
-                      : 'text-white/60 hover:bg-white/5 hover:text-white'
-                      }`}
-                  >
-                    {l.label}
-                  </button>
-                ))}
+        {/* Right Controls: Typographic Language + Theme + Account */}
+        <div className="flex items-center gap-3 sm:gap-5">
+          {/* Minimal Language Switcher */}
+          <div className="hidden sm:flex items-center gap-1 text-[10px] font-semibold tracking-[0.18em]">
+            {languages.map((l, idx) => (
+              <div key={l.code} className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setLanguage(l.code)}
+                  className={`px-1 py-0.5 transition-colors cursor-pointer ${
+                    language === l.code
+                      ? 'text-studio-gold'
+                      : 'text-white/40 hover:text-white/80'
+                  }`}
+                >
+                  {l.label}
+                </button>
+                {idx < languages.length - 1 && (
+                  <span className="text-white/20 select-none">/</span>
+                )}
               </div>
-            )}
+            ))}
           </div>
 
-          {/* Theme Toggle Button (Light / Dark) */}
+          {/* Typographic Theme Toggle */}
           <button
+            type="button"
             onClick={toggleTheme}
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-white/5 border border-white/10 hover:bg-white/15 text-white/80 hover:text-white transition-all cursor-pointer relative group"
+            className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60 hover:text-white transition-colors cursor-pointer py-1 px-2 border border-white/10 rounded-full"
             title={theme === 'dark' ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối'}
             aria-label="Chuyển chế độ sáng tối"
           >
-            {theme === 'dark' ? (
-              <Sun size={15} className="text-amber-400 group-hover:rotate-45 transition-transform duration-300" />
-            ) : (
-              <Moon size={15} className="text-indigo-400 group-hover:-rotate-12 transition-transform duration-300" />
-            )}
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                theme === 'dark' ? 'bg-studio-gold' : 'bg-[#181512]'
+              }`}
+            />
+            <span>{theme === 'dark' ? 'Tối' : 'Sáng'}</span>
           </button>
 
-          {/* User Profile / Login */}
+          {/* Auth */}
           {user ? (
-            <div className="hidden md:flex items-center gap-2.5 bg-white/5 rounded-full p-1 pr-3.5 border border-white/10">
+            <div className="hidden md:flex items-center gap-3 pl-3 border-l border-white/10">
               <Link
                 to="/profile"
-                className="w-7 h-7 rounded-full overflow-hidden bg-white/10 shrink-0 cursor-pointer hover:ring-2 hover:ring-studio-red transition-all"
+                className="flex items-center gap-2 group"
                 title={user.name}
               >
-                {user.avatar ? (
-                  <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-white/50">
-                    <UserIcon size={14} />
-                  </div>
-                )}
-              </Link>
-              <Link
-                to="/profile"
-                className="text-[10px] font-bold text-white uppercase tracking-wider hidden lg:block hover:text-studio-red transition-colors"
-              >
-                {user.name.split(' ')[0]}
+                <div className="w-7 h-7 rounded-full overflow-hidden border border-white/15 bg-[#1c1814] group-hover:border-studio-gold transition-colors flex items-center justify-center text-[11px] font-bold text-white/80">
+                  {user.avatar ? (
+                    <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                  ) : (
+                    user.name.charAt(0).toUpperCase()
+                  )}
+                </div>
+                <span className="text-[11px] font-medium text-white/80 group-hover:text-studio-gold transition-colors hidden xl:inline">
+                  {user.name.split(' ')[0]}
+                </span>
               </Link>
               <button
+                type="button"
                 onClick={() => setShowLogoutConfirm(true)}
-                className="text-white/40 hover:text-studio-red transition-colors ml-1 cursor-pointer"
-                title="Đăng xuất"
+                className="text-[10px] uppercase tracking-[0.18em] text-white/40 hover:text-studio-red transition-colors cursor-pointer"
               >
-                <LogOut size={13} />
+                Thoát
               </button>
             </div>
           ) : (
             <button
+              type="button"
               onClick={() => setAuthModalOpen(true)}
-              className="hidden md:block px-4 py-2 bg-studio-red text-white text-[10px] font-bold uppercase tracking-widest rounded-full hover:bg-white hover:text-black transition-colors cursor-pointer"
+              className="hidden md:inline-flex text-[10px] font-semibold uppercase tracking-[0.22em] px-4 py-2 bg-studio-red text-[#f9f5ee] hover:bg-[#a61e1e] transition-colors cursor-pointer rounded-sm"
             >
               Đăng nhập
             </button>
           )}
 
-          {/* Mobile Menu Hamburger */}
+          {/* Mobile Hamburger */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden text-white cursor-pointer p-2 hover:bg-white/5 rounded-full transition-colors z-[60]"
-            aria-label="Toggle Navigation Menu"
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="lg:hidden text-white p-1.5 cursor-pointer z-[60]"
+            aria-label="Mở menu điều hướng"
           >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </motion.nav>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.35, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 z-[49] bg-[#0A0A0A]/98 flex flex-col items-center justify-center pt-24 pb-12 px-6 md:hidden overflow-y-auto"
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[49] bg-[#0b0908]/98 backdrop-blur-xl flex flex-col justify-center px-8 py-24 lg:hidden overflow-y-auto"
           >
-            <div className="flex flex-col items-center gap-6 relative z-10 w-full max-w-xs text-center">
+            <div className="flex flex-col gap-5 max-w-sm w-full mx-auto">
               {navItems.map((item, idx) => {
                 const isActive = activeSection === item.id;
                 return (
                   <motion.button
                     key={item.id}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    type="button"
+                    initial={{ opacity: 0, x: -16 }}
+                    animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.04 * idx }}
                     onClick={() => handleNavClick(item.id)}
-                    className={`text-sm font-bold uppercase tracking-[0.4em] transition-colors pb-2 border-b w-full ${isActive ? 'text-studio-red border-studio-red' : 'text-white/60 border-white/5'
-                      }`}
+                    className={`flex items-baseline justify-between py-2.5 border-b border-white/10 text-left cursor-pointer ${
+                      isActive ? 'text-studio-gold' : 'text-white/80'
+                    }`}
                   >
-                    {item.name}
+                    <span className="text-xl font-bold uppercase tracking-[0.12em]">
+                      {item.name}
+                    </span>
+                    <span className="text-[11px] font-mono text-white/35">
+                      0{idx + 1}
+                    </span>
                   </motion.button>
                 );
               })}
 
-
-              {/* Mobile Theme Toggle Button */}
-              <div className="flex items-center justify-between w-full pt-3 pb-2 border-b border-white/5">
-                <span className="text-xs font-semibold text-white/70 uppercase tracking-wider">Chế độ giao diện</span>
+              <div className="flex items-center justify-between pt-4">
+                <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.18em]">
+                  {languages.map((l) => (
+                    <button
+                      key={l.code}
+                      type="button"
+                      onClick={() => setLanguage(l.code)}
+                      className={`cursor-pointer ${
+                        language === l.code ? 'text-studio-gold' : 'text-white/40'
+                      }`}
+                    >
+                      {l.label}
+                    </button>
+                  ))}
+                </div>
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-white transition-all cursor-pointer"
+                  className="text-xs uppercase tracking-[0.2em] text-white/70 border border-white/15 px-3.5 py-1.5 rounded-full cursor-pointer"
                 >
-                  {theme === 'dark' ? (
-                    <>
-                      <Sun size={13} className="text-amber-400" />
-                      <span>Sáng</span>
-                    </>
-                  ) : (
-                    <>
-                      <Moon size={13} className="text-indigo-400" />
-                      <span>Tối</span>
-                    </>
-                  )}
+                  {theme === 'dark' ? 'Nền sáng' : 'Nền tối'}
                 </button>
               </div>
 
               {user ? (
-                <div className="mt-6 flex flex-col items-center gap-3 w-full">
+                <div className="pt-4 flex items-center justify-between">
                   <Link
                     to="/profile"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-2.5 rounded-full w-full justify-center"
+                    className="text-sm font-semibold text-white"
                   >
-                    <div className="w-8 h-8 rounded-full overflow-hidden bg-white/10 shrink-0">
-                      {user.avatar ? (
-                        <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <UserIcon size={16} className="text-white/50 m-auto mt-2" />
-                      )}
-                    </div>
-                    <span className="text-xs font-bold text-white uppercase tracking-wider">{user.name}</span>
+                    {user.name} →
                   </Link>
                   <button
+                    type="button"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       setShowLogoutConfirm(true);
                     }}
-                    className="text-xs text-white/50 hover:text-studio-red uppercase tracking-wider"
+                    className="text-xs uppercase tracking-[0.2em] text-studio-red cursor-pointer"
                   >
                     Đăng xuất
                   </button>
                 </div>
               ) : (
                 <button
+                  type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     setAuthModalOpen(true);
                   }}
-                  className="mt-6 w-full py-3 bg-studio-red text-white text-xs font-bold uppercase tracking-widest rounded-full hover:bg-white hover:text-black transition-colors"
+                  className="mt-4 w-full py-3.5 bg-studio-red text-[#f9f5ee] text-xs font-semibold uppercase tracking-[0.22em] rounded-sm cursor-pointer"
                 >
                   Đăng nhập
                 </button>
@@ -364,6 +331,7 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+
       <ConfirmModal
         isOpen={showLogoutConfirm}
         title="Bạn có muốn đăng xuất không?"

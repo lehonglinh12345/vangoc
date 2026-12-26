@@ -7,28 +7,32 @@ import HomeAudienceFeedback from '../components/HomeAudienceFeedback';
 import Team from '../components/Team';
 import Contact from '../components/Contact';
 import TrailerModal from '../components/TrailerModal';
-import { useAuth } from '../context/AuthContext';
 
 export default function Home() {
-  const { user, setAuthModalOpen } = useAuth();
   const [trailerModalOpen, setTrailerModalOpen] = useState(false);
   const [trailerIndex, setTrailerIndex] = useState(0);
 
   return (
     <main className="relative z-10">
-      <Hero onOpenTrailerModal={(idx) => { setTrailerIndex(idx); setTrailerModalOpen(true); }} />
+      <Hero
+        onOpenTrailerModal={(idx) => {
+          setTrailerIndex(idx);
+          setTrailerModalOpen(true);
+        }}
+      />
       <About />
       <Services />
       <ProjectShowcase />
 
-      {/* Audience Feedback & Comments Section - Ngay dưới DANH MỤC SÁNG TẠO */}
-      <section id="comments" className="py-20 md:py-28 bg-transparent relative border-t border-white/5 overflow-hidden">
-        {/* Subtle Ambient Glow */}
+      {/* Audience Feedback & Comments Section - Phiên bản gốc */}
+      <section
+        id="comments"
+        className="py-20 md:py-28 bg-transparent relative border-t border-white/5 overflow-hidden"
+      >
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-studio-gold/5 blur-[120px] rounded-full pointer-events-none" />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-6xl mx-auto">
-            {/* Section Header */}
             <div className="mb-12 text-left">
               <div className="flex items-center gap-4 mb-3">
                 <div className="h-[1px] w-12 bg-studio-gold" />
@@ -37,7 +41,9 @@ export default function Home() {
                 </span>
               </div>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white leading-tight flex items-center gap-3 flex-wrap">
-                <span>CẢM NHẬN <span className="text-studio-gold">KHÁN GIẢ</span></span>
+                <span>
+                  CẢM NHẬN <span className="text-studio-gold">KHÁN GIẢ</span>
+                </span>
                 <span className="text-[10px] px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-200/90 font-semibold tracking-[0.22em] inline-flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                   Xuân 2027

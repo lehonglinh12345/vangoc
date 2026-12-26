@@ -9,9 +9,8 @@ import AuthModal from './components/AuthModal';
 import Home from './pages/Home';
 import ProjectDetail from './pages/ProjectDetail';
 import Profile from './pages/Profile';
-import BrandShowcase from './pages/BrandShowcase';
 import Breadcrumb from './components/Breadcrumb';
-import HalloweenDecor from './components/HalloweenDecor';
+import MascotCompanion from './components/MascotCompanion';
 
 export default function App() {
   return (
@@ -22,25 +21,27 @@ export default function App() {
             {/* Studio Initial Intro Loading Reveal */}
             <LoadingScreen />
 
-            {/* Global Atmospheric Tết 2027 Decorations */}
-            <HalloweenDecor />
+            {/* Interactive 3D Cậu Út Mascot Companion + Minimal Ambient Dust */}
+            <MascotCompanion />
 
-            {/* Ambient Background Grid and Vignette */}
-            <div className="ambient-bg fixed inset-0 pointer-events-none z-0 bg-[#0A0A0A] transition-colors duration-500">
-              {/* Subtle grid pattern */}
-              <div className="ambient-grid absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem]" />
-              {/* Top ambient Tết glow - understated Crimson & Warm Gold wash */}
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-80 bg-gradient-to-b from-red-900/20 via-amber-900/10 to-transparent blur-3xl opacity-70 pointer-events-none" />
+            {/* Warm Cinema Stage Background (No grid lines, no neon orbs) */}
+            <div className="ambient-bg fixed inset-0 pointer-events-none z-0 bg-[#0b0908] transition-colors duration-500">
+              {/* Soft directional studio key-light */}
+              <div
+                className="ambient-spotlight absolute inset-0 opacity-100 transition-opacity duration-500"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 68% 52% at 68% 12%, rgba(217, 155, 38, 0.1) 0%, rgba(107, 20, 20, 0.08) 42%, transparent 74%)',
+                }}
+              />
+              {/* Subtle tactile film grain */}
+              <div className="studio-grain absolute inset-0 opacity-[0.032] mix-blend-overlay" />
             </div>
 
             <div className="relative min-h-screen flex flex-col font-sans selection:bg-studio-red selection:text-white bg-transparent">
-              {/* Main Sticky Navbar */}
               <Navbar />
-
-              {/* Breadcrumb - auto shows on sub-pages */}
               <Breadcrumb />
 
-              {/* Page Routes */}
               <div className="flex-grow">
                 <Routes>
                   <Route path="/" element={<Home />} />
@@ -51,10 +52,7 @@ export default function App() {
                 </Routes>
               </div>
 
-              {/* Global Studio Footer */}
               <Footer />
-
-              {/* Global Auth Modal */}
               <AuthModal />
             </div>
           </BrowserRouter>

@@ -1,11 +1,27 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
+import { PROJECTS } from '../data/projects';
+import Tilt3D from './Tilt3D';
 
 export default function About() {
   const { t } = useLanguage();
+  const sectionRef = useRef<HTMLElement>(null);
 
-  // Helper to render title with highlighted gradient text
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const mainFrameY = useTransform(scrollYProgress, [0, 1], [32, -32]);
+  const secondaryFrameY = useTransform(scrollYProgress, [0, 1], [-24, 38]);
+
+  const totalViews = PROJECTS.reduce((sum, p) => sum + (p.views || 0), 0);
+  const totalLikes = PROJECTS.reduce((sum, p) => sum + (p.likes || 0), 0);
+
+  const formatCompact = (n: number) =>
+    n >= 1000 ? `${(n / 1000).toFixed(n >= 100000 ? 0 : 1).replace('.', ',')}K+` : `${n}`;
+
   const renderTitle = () => {
     const title = t.about.title;
     if (title.includes('Studio Sáng Tạo')) {
@@ -13,7 +29,7 @@ export default function About() {
       return (
         <>
           {parts[0]}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-studio-red to-studio-wine">
+          <span className="font-serif italic font-semibold text-studio-red">
             Studio Sáng Tạo
           </span>
           {parts[1]}
@@ -25,7 +41,7 @@ export default function About() {
       return (
         <>
           {parts[0]}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-studio-red to-studio-wine">
+          <span className="font-serif italic font-semibold text-studio-red">
             Creative Studio
           </span>
           {parts[1]}
@@ -40,100 +56,116 @@ export default function About() {
     : t.about.desc;
 
   return (
-    <section id="about" className="min-h-screen py-24 md:py-36 relative overflow-hidden bg-transparent flex items-center">
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20 items-center">
-          
-          {/* Left Column: Typography and Metrics */}
+    <section
+      id="about"
+      ref={sectionRef}
+      className="py-24 sm:py-32 lg:py-40 relative overflow-hidden border-t border-white/5"
+    >
+      <div className="container mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-center">
+          {/* Left Copy & Real Studio Metrics */}
           <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={{
-              hidden: { opacity: 0 },
-              visible: { opacity: 1, transition: { staggerChildren: 0.15, delayChildren: 0.2 } },
-            }}
-            className="relative will-change-opacity"
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6"
           >
-            {/* Tag */}
-            <motion.h2
-              variants={{ hidden: { opacity: 0, x: -20 }, visible: { opacity: 1, x: 0 } }}
-              className="editorial-tag mb-8"
-            >
+            <h2 className="editorial-tag mb-7">
               <span /> {t.about.tag}
-            </motion.h2>
+            </h2>
 
-            {/* Title */}
-            <motion.h3
-              variants={{ hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0 } }}
-              className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 leading-tight tracking-tighter"
-            >
+            <h3 className="text-3xl sm:text-4xl lg:text-[3.1rem] font-bold leading-[1.08] tracking-[-0.03em] text-white mb-7">
               {renderTitle()}
-            </motion.h3>
+            </h3>
 
-            {/* Description */}
-            <motion.p
-              variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
-              className="text-neutral-400 text-base leading-relaxed mb-10 border-l border-studio-wine pl-4"
-            >
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-rose-300 to-red-700 font-semibold italic tracking-wide drop-shadow-[0_0_12px_rgba(255,0,0,0.5)] mr-1">
-                3COVANGOC STUDIO
-              </span>
+            <p className="text-neutral-400 text-sm sm:text-base leading-relaxed mb-10 max-w-lg border-l border-studio-red/50 pl-5">
+              <strong className="text-white font-semibold tracking-wide mr-1">
+                3COVANGOC Studio
+              </strong>
               {cleanDesc}
-            </motion.p>
+            </p>
 
-            {/* Metrics cards */}
-            <motion.div
-              variants={{ hidden: { opacity: 0, scale: 0.95 }, visible: { opacity: 1, scale: 1 } }}
-              className="grid grid-cols-2 gap-4 md:gap-6 mt-8 md:mt-12"
-            >
-              <div className="glass-card p-5 md:p-6 rounded-2xl border-white/10 hover:border-studio-red/40 transition-colors">
-                <h4 className="text-2xl md:text-3xl font-black text-studio-gold mb-1">100%</h4>
-                <p className="text-white/50 text-[10px] md:text-xs uppercase tracking-wider font-semibold">
-                  {t.about.creative}
+            {/* Typographic Metrics (no boxed glass cards) */}
+            <div className="grid grid-cols-3 gap-6 pt-8 border-t border-white/10 max-w-lg">
+              <div>
+                <p className="text-2xl sm:text-3xl font-black text-studio-gold tracking-tight tabular-nums">
+                  0{PROJECTS.length}
+                </p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-neutral-400 mt-1.5">
+                  Phim ngắn 3D
                 </p>
               </div>
-
-              <div className="glass-card p-5 md:p-6 rounded-2xl border-white/10 hover:border-studio-red/40 transition-colors">
-                <h4 className="text-2xl md:text-3xl font-black text-studio-gold mb-1">24/7</h4>
-                <p className="text-white/50 text-[10px] md:text-xs uppercase tracking-wider font-semibold">
-                  {t.about.support}
+              <div>
+                <p className="text-2xl sm:text-3xl font-black text-white tracking-tight tabular-nums">
+                  {formatCompact(totalViews)}
+                </p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-neutral-400 mt-1.5">
+                  Lượt xem
                 </p>
               </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Right Column: Studio Photo with Ambient Quote Card */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
-            viewport={{ once: true, margin: "-100px" }}
-            className="relative aspect-square md:aspect-[4/5] rounded-3xl overflow-hidden group will-change-transform shadow-2xl border border-white/10"
-          >
-            <img
-              src="/images/input_file_2.png"
-              alt="Creative workspace"
-              className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
-              referrerPolicy="no-referrer"
-              loading="lazy"
-              decoding="async"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-transparent opacity-70" />
-
-            {/* Quote Card */}
-            <div className="absolute bottom-4 left-4 right-4 md:bottom-8 md:left-8 md:right-8">
-              <div className="glass-card p-4 md:p-6 rounded-xl md:rounded-2xl border-white/15">
-                <h4 className="text-white font-bold text-base md:text-lg mb-1 italic">
-                  "{t.about.power}"
-                </h4>
-                <p className="text-white/60 text-[10px] md:text-xs italic">
-                  — {t.about.potential}
+              <div>
+                <p className="text-2xl sm:text-3xl font-black text-white tracking-tight tabular-nums">
+                  {formatCompact(totalLikes)}
+                </p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-neutral-400 mt-1.5">
+                  Lượt thích
                 </p>
               </div>
             </div>
           </motion.div>
 
+          {/* Right Layered 3D Studio Composition */}
+          <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
+            <div className="relative w-full max-w-md sm:max-w-lg pt-8 pb-12 sm:pr-8">
+              {/* Back Depth Layer: Secondary Film Frame */}
+              <motion.div
+                style={{ y: secondaryFrameY }}
+                className="hidden sm:block absolute top-0 right-0 w-[62%] aspect-[4/5] rounded-2xl overflow-hidden border border-white/10 opacity-75 shadow-2xl"
+              >
+                <img
+                  src="/images/input_file_1.png"
+                  alt="Phim Nhà Có Giỗ — 3COVANGOC"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-[#0b0908]/35" />
+              </motion.div>
+
+              {/* Front Hero Layer: Studio Artwork */}
+              <motion.div
+                style={{ y: mainFrameY }}
+                initial={{ clipPath: 'inset(12% 0% 0% 0% round 1.25rem)', opacity: 0.4 }}
+                whileInView={{ clipPath: 'inset(0% 0% 0% 0% round 1.25rem)', opacity: 1 }}
+                viewport={{ once: true, margin: '-80px' }}
+                transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 w-[86%] sm:w-[76%]"
+              >
+                <Tilt3D
+                  maxTilt={11}
+                  glareOpacity={0.2}
+                  className="rounded-2xl overflow-hidden border border-white/15 bg-[#14110f] shadow-[0_36px_70px_-20px_rgba(0,0,0,0.85)]"
+                >
+                  <div className="relative aspect-[4/5] overflow-hidden">
+                    <img
+                      src="/images/input_file_2.png"
+                      alt="Không gian sáng tạo 3COVANGOC Studio"
+                      className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute bottom-5 left-5 right-5 pointer-events-none">
+                      <p className="text-[10px] uppercase tracking-[0.28em] text-[#e6b355] mb-1">
+                        3COVANGOC Studio
+                      </p>
+                      <p className="font-serif italic text-lg sm:text-xl text-[#f4efe6] leading-snug">
+                        “{t.about.power}”
+                      </p>
+                    </div>
+                  </div>
+                </Tilt3D>
+              </motion.div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
