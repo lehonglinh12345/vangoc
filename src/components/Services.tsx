@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import Tilt3D from './Tilt3D';
+import CauUtPortrait from './CauUtPortrait';
 
 const SERVICE_PREVIEWS = [
   '/images/mascot-cau-ut.jpg',
@@ -151,11 +152,15 @@ export default function Services() {
                           </p>
                           {/* Inline preview on mobile/tablet */}
                           <div className="mt-4 aspect-[16/10] w-full max-w-sm rounded-xl overflow-hidden border border-white/10 lg:hidden">
-                            <img
-                              src={item.preview}
-                              alt={item.title}
-                              className="w-full h-full object-cover"
-                            />
+                            {idx === 0 ? (
+                              <CauUtPortrait />
+                            ) : (
+                              <img
+                                src={item.preview}
+                                alt={item.title}
+                                className="w-full h-full object-cover"
+                              />
+                            )}
                           </div>
                         </motion.div>
                       </div>
@@ -185,16 +190,29 @@ export default function Services() {
             >
               <div className="relative aspect-[4/5] w-full overflow-hidden">
                 <AnimatePresence mode="wait">
-                  <motion.img
-                    key={activeIdx}
-                    src={services[activeIdx].preview}
-                    alt={services[activeIdx].title}
-                    initial={{ opacity: 0, scale: 1.07 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
+                  {activeIdx === 0 ? (
+                    <motion.div
+                      key="cau-ut-live-preview"
+                      initial={{ opacity: 0, scale: 1.04 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 w-full h-full"
+                    >
+                      <CauUtPortrait />
+                    </motion.div>
+                  ) : (
+                    <motion.img
+                      key={activeIdx}
+                      src={services[activeIdx].preview}
+                      alt={services[activeIdx].title}
+                      initial={{ opacity: 0, scale: 1.07 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  )}
                 </AnimatePresence>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent pointer-events-none" />
                 <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between pointer-events-none">

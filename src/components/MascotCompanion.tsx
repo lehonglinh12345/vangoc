@@ -210,12 +210,17 @@ export default function MascotCompanion() {
   const [hasGreeted, setHasGreeted] = useState(false);
   const [spamNotice, setSpamNotice] = useState<string | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [isWaving, setIsWaving] = useState(false);
+  const [waveFrame, setWaveFrame] = useState<'a' | 'c' | 'b'>('c');
+  const [isBlinking, setIsBlinking] = useState(false);
+  const [typedTeaser, setTypedTeaser] = useState('');
 
   const listEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const lastSendRef = useRef<number>(0);
   const sendTimestampsRef = useRef<number[]>([]);
   const spamTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const waveTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const lastGreetedSectionRef = useRef<string | null>(null);
 
   const mx = useMotionValue(0.5);
@@ -265,8 +270,99 @@ export default function MascotCompanion() {
   useEffect(() => {
     return () => {
       if (spamTimerRef.current) clearTimeout(spamTimerRef.current);
+      waveTimersRef.current.forEach((t) => clearTimeout(t));
+      waveTimersRef.current = [];
     };
   }, []);
+
+  // Typewriter "composing" loop for teaser bubble
+  useEffect(() => {
+    if (isOpen || isMinimized) return;
+    const fullText = 'Nhiều chuyện tí ko cưng !';
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setTypedTeaser(fullText);
+      return;
+    }
+
+    let idx = 0;
+    let deleting = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const tick = () => {
+      if (!deleting) {
+        idx += 1;
+        setTypedTeaser(fullText.slice(0, idx));
+        if (idx >= fullText.length) {
+          deleting = true;
+          timer = setTimeout(tick, 2200);
+          return;
+        }
+        timer = setTimeout(tick, 75);
+      } else {
+        idx -= 1;
+        setTypedTeaser(fullText.slice(0, idx));
+        if (idx <= 0) {
+          deleting = false;
+          timer = setTimeout(tick, 500);
+          return;
+        }
+        timer = setTimeout(tick, 35);
+      }
+    };
+
+    timer = setTimeout(tick, 350);
+    return () => clearTimeout(timer);
+  }, [isOpen, isMinimized]);
+
+  // Natural idle/smiling blinking loop for floating Cậu Út
+  useEffect(() => {
+    if (isMinimized) return;
+    let t1: ReturnType<typeof setTimeout>;
+    let t2: ReturnType<typeof setTimeout>;
+
+    const scheduleBlink = () => {
+      const wait = 2200 + Math.random() * 2200;
+      t1 = setTimeout(() => {
+        setIsBlinking(true);
+        t2 = setTimeout(() => {
+          setIsBlinking(false);
+          scheduleBlink();
+        }, 145);
+      }, wait);
+    };
+    scheduleBlink();
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [isMinimized]);
+
+  const triggerWave = () => {
+    waveTimersRef.current.forEach((t) => clearTimeout(t));
+    waveTimersRef.current = [];
+    setIsWaving(true);
+
+    const seq: ('a' | 'c' | 'b')[] = ['c', 'a', 'c', 'b', 'c', 'a', 'c', 'b', 'c'];
+    seq.forEach((f, idx) => {
+      const t = setTimeout(() => setWaveFrame(f), idx * 170);
+      waveTimersRef.current.push(t);
+    });
+    const endT = setTimeout(() => setIsWaving(false), seq.length * 170 + 120);
+    waveTimersRef.current.push(endT);
+  };
+
+  // Gentle periodic stop-motion wave while chat remains open
+  useEffect(() => {
+    if (!isOpen || isMinimized) return;
+    const interval = setInterval(() => {
+      triggerWave();
+    }, 4800);
+    return () => clearInterval(interval);
+  }, [isOpen, isMinimized]);
 
   const showSpamWarning = (durationMs = 2400) => {
     setSpamNotice('bình tĩnh cưng ơi để chụy trả lời');
@@ -281,6 +377,7 @@ export default function MascotCompanion() {
       const next = !prev;
       if (next) {
         if (soundEnabled) playSoftChime('open');
+        triggerWave();
         // Always greet when opening Cậu Út (first open, or switching to a new section)
         if (!hasGreeted) {
           setMessages([
@@ -433,9 +530,9 @@ export default function MascotCompanion() {
               {/* Header */}
               <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-black/20">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-full overflow-hidden border border-studio-gold/40 bg-[#1a1d13] shrink-0">
+                  <div className="w-8 h-8 rounded-full overflow-hidden border border-studio-gold/40 bg-[#1a1d13] shrink-0 relative">
                     <img
-                      src="/images/mascot-cau-ut.jpg"
+                      src={isOpen ? '/images/mascot-cau-ut-smile-wave.jpg' : '/images/mascot-cau-ut.jpg'}
                       alt="Cậu Út"
                       className="w-full h-full object-cover object-top"
                     />
@@ -585,12 +682,26 @@ export default function MascotCompanion() {
           </button>
         ) : (
           /* Clickable 3D Cutout Mascot */
-          <div style={{ perspective: 900 }} className="pointer-events-auto flex flex-col items-end group">
-            {!isOpen && (
-              <span className="mb-1 mr-1 rounded-full studio-card px-3 py-1 text-[10px] font-semibold text-studio-gold opacity-95 group-hover:opacity-100 transition-opacity pointer-events-none select-none whitespace-nowrap">
-                Nhiều chuyện tí ko cưng !
-              </span>
-            )}
+          <div style={{ perspective: 900 }} className="pointer-events-auto flex flex-col items-end group relative">
+            <AnimatePresence>
+              {!isOpen && (
+                <motion.span
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  className="mb-1 mr-1 rounded-full studio-card px-3 py-1 text-[10px] font-semibold text-studio-gold opacity-95 group-hover:opacity-100 transition-opacity pointer-events-none select-none whitespace-nowrap inline-flex items-center min-h-[24px]"
+                >
+                  <span>{typedTeaser || '\u00A0'}</span>
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ opacity: [1, 0, 1] }}
+                    transition={{ duration: 0.75, repeat: Infinity }}
+                    className="ml-0.5 inline-block w-[1.5px] h-3 bg-studio-gold align-middle"
+                  />
+                </motion.span>
+              )}
+            </AnimatePresence>
+
             <motion.button
               type="button"
               onClick={openChat}
@@ -599,19 +710,77 @@ export default function MascotCompanion() {
                 rotateY: tiltY,
                 transformStyle: 'preserve-3d',
               }}
-              animate={{ y: [0, -5, 0] }}
-              transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+              animate={
+                isWaving
+                  ? {
+                      y: [0, -8, -2, -8, -2, 0],
+                      rotate: [0, -5, 5, -4, 4, 0],
+                      scale: [1, 1.06, 1.03, 1.06, 1.02, 1],
+                    }
+                  : { y: [0, -4, 0], rotate: 0, scale: 1 }
+              }
+              transition={
+                isWaving
+                  ? { duration: 1.8, ease: 'easeInOut' }
+                  : { duration: 3.6, repeat: Infinity, ease: 'easeInOut' }
+              }
               whileHover={{ scale: 1.07 }}
               whileTap={{ scale: 0.95 }}
               aria-label="Nhấn để nói chuyện với Cậu Út"
               title="Nhấn để nói chuyện với Cậu Út"
-              className="relative w-20 h-24 sm:w-24 sm:h-28 cursor-pointer select-none focus:outline-none bg-transparent border-0 p-0"
+              className="relative h-28 sm:h-32 aspect-[859/927] cursor-pointer select-none focus:outline-none bg-transparent border-0 p-0 origin-bottom"
             >
+              {/* Idle pose (chat closed) */}
               <img
                 src="/images/mascot-cau-ut-cutout.png"
                 alt="Cậu Út"
                 draggable={false}
-                className="w-full h-full object-contain object-bottom drop-shadow-[0_14px_22px_rgba(0,0,0,0.5)] [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)]"
+                className={`absolute inset-0 w-full h-full object-fill drop-shadow-[0_14px_22px_rgba(0,0,0,0.5)] [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)] ${
+                  !isOpen && !isBlinking ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+              {/* Blink pose (chat closed) */}
+              <img
+                src="/images/mascot-cau-ut-blink-cutout.png"
+                alt="Cậu Út chớp mắt"
+                draggable={false}
+                className={`absolute inset-0 w-full h-full object-fill drop-shadow-[0_14px_22px_rgba(0,0,0,0.5)] [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)] ${
+                  !isOpen && isBlinking ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+
+              {/* Real 3D stop-motion clay waving keyframes (chat open) */}
+              <img
+                src="/images/mascot-wave-a-cutout.png"
+                alt="Cậu Út vẫy tay lên"
+                draggable={false}
+                className={`absolute inset-0 w-full h-full object-fill drop-shadow-[0_14px_22px_rgba(0,0,0,0.5)] [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)] ${
+                  isOpen && waveFrame === 'a' ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+              <img
+                src="/images/mascot-wave-c-cutout.png"
+                alt="Cậu Út mỉm cười chào"
+                draggable={false}
+                className={`absolute inset-0 w-full h-full object-fill drop-shadow-[0_14px_22px_rgba(0,0,0,0.5)] [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)] ${
+                  isOpen && waveFrame === 'c' && !isBlinking ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+              <img
+                src="/images/mascot-wave-c-blink-cutout.png"
+                alt="Cậu Út mỉm cười chớp mắt"
+                draggable={false}
+                className={`absolute inset-0 w-full h-full object-fill drop-shadow-[0_14px_22px_rgba(0,0,0,0.5)] [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)] ${
+                  isOpen && waveFrame === 'c' && isBlinking ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+              <img
+                src="/images/mascot-wave-b-cutout.png"
+                alt="Cậu Út vẫy tay ra"
+                draggable={false}
+                className={`absolute inset-0 w-full h-full object-fill drop-shadow-[0_14px_22px_rgba(0,0,0,0.5)] [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)] ${
+                  isOpen && waveFrame === 'b' ? 'opacity-100' : 'opacity-0'
+                }`}
               />
             </motion.button>
           </div>
