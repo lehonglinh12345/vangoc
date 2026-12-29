@@ -13,26 +13,42 @@ import Profile from './pages/Profile';
 import Admin from './pages/Admin';
 import Breadcrumb from './components/Breadcrumb';
 import MascotCompanion from './components/MascotCompanion';
-import { recordWebsiteVisit } from './services/visitorTracker';
+import {
+  recordWebsiteVisit,
+  upgradeActiveVisitWithUser,
+  flushPendingLocalVisits,
+} from './services/visitorTracker';
 
 function VisitorTracker() {
   const location = useLocation();
   const { user } = useAuth();
-  const prevPathRef = useRef<string | null>(null);
-  const prevUserIdRef = useRef<string | null>(null);
+  const prevRouteRef = useRef<string | null>(null);
+  const userRef = useRef(user);
+  userRef.current = user;
 
+  // Retry syncing any offline-queued visit logs on startup & reconnect
   useEffect(() => {
-    const pathChanged = prevPathRef.current !== location.pathname;
-    const loggedInOrChangedUser =
-      Boolean(user?.id) && prevUserIdRef.current !== user?.id;
+    flushPendingLocalVisits();
+    const handleOnline = () => flushPendingLocalVisits();
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, []);
 
-    prevPathRef.current = location.pathname;
-    prevUserIdRef.current = user?.id || null;
-
-    if (pathChanged || loggedInOrChangedUser) {
-      recordWebsiteVisit(location.pathname, user);
+  // Track route visits (preserves query string for UTM / fbclid / zarsrc attribution)
+  useEffect(() => {
+    const routeKey = `${location.pathname}${location.search}`;
+    if (prevRouteRef.current !== routeKey) {
+      prevRouteRef.current = routeKey;
+      recordWebsiteVisit(location.pathname, userRef.current, location.search);
     }
-  }, [location.pathname, user?.id, user?.name, user?.email]);
+  }, [location.pathname, location.search]);
+
+  // Upgrade the active visit in place when user logs in on the same page (no duplicate row!)
+  useEffect(() => {
+    if (user?.id) {
+      upgradeActiveVisitWithUser(user);
+    }
+  }, [user?.id, user?.name, user?.email, user?.avatar, user?.role]);
 
   return null;
 }
